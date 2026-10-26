@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "skill": "skill-ext-file-edit-in-place",
+  "evaluation_status": "Fixtures for manual assessment or a future host routing run; no automated routing result claimed.",
+  "should_trigger": [
+    "Remove AI-isms from draft.md in place.",
+    "Clean up the prose in post.md directly."
+  ],
+  "should_not_trigger": [
+    "Read draft.md and suggest improvements without editing.",
+    "Rewrite my Python configuration file."
+  ]
+}

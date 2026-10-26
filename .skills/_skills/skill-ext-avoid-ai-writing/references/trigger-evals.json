@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "skill": "skill-ext-avoid-ai-writing",
+  "evaluation_status": "Fixtures for manual assessment or a future host routing run; no automated routing result claimed.",
+  "should_trigger": [
+    "Use Avoid AI Writing on this draft.",
+    "Apply the Avoid AI Writing rulebook."
+  ],
+  "should_not_trigger": [
+    "Write a new Python formatter.",
+    "Import a writing skill from GitHub."
+  ]
+}

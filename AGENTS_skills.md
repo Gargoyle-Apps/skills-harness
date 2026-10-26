@@ -7,7 +7,7 @@
   applies to consumer repos after bootstrap, NOT to this upstream repo.
 -->
 
-**Kit version:** `1.7.0` — history in root **`CHANGELOG.md`**. Maintainers shipping a new kit release: follow the **kit-release** skill so **`CHANGELOG.md`**, **`.skills/_meta.yml`**, this line, and **`README.md`** (Kit version) stay in sync; run **`.skills/_harness/check.sh`** when done.
+**Kit version:** `2.0.0` — history in root **`CHANGELOG.md`**. Maintainers shipping a new kit release: follow the **kit-release** skill so **`CHANGELOG.md`**, **`.skills/_meta.yml`**, this line, and **`README.md`** (Kit version) stay in sync; run **`.skills/_harness/check.sh`** when done.
 
 This file is **`AGENTS_skills.md`** so dropping the kit into a repo **does not overwrite** an existing project **`AGENTS.md`**. It exists only until one-time setup is finished. After setup, **delete this file** (or replace it with a one-line pointer only if your template says so).
 
@@ -24,6 +24,8 @@ If you see a `.skills-harness/` directory at the repo root alongside `.skills/`,
 ## Skill naming in consumer repos
 
 Skills authored **in this repo** (the consumer repo that installed the kit) must be prefixed with this repo's initials followed by `-`. Skills shipped by the upstream kit (`skill-author`, `skill-template`, `harness-upgrade`, `kit-release`) stay unprefixed.
+
+**External imports:** new skills brought in from another project use `skill-ext-<source-name>` with an `upstream:` reference, without adding a consumer prefix. Kit-bundled external skills retain that name. Use **skill-import**; existing skills need not be renamed.
 
 Derive the prefix by splitting the repo's root directory name on `-` and `_`, taking the first letter of each segment lowercased, and appending `-`. Examples: `ux-package-management` → `uxpm-`, `git-minder` → `gm-`, `warehouse` → `w-`, `ware_house` → `wh-`. The upstream `skills-harness` repo deliberately uses no prefix to avoid colliding with consumer repos like `so-high` that would also derive `sh-`.
 

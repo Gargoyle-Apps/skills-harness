@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "skill": "skill-ext-preservation-verifier",
+  "evaluation_status": "Fixtures for manual assessment or a future host routing run; no automated routing result claimed.",
+  "should_trigger": [
+    "Compare this original and rewrite for lost content.",
+    "Verify that this rewrite preserved the quotes and links."
+  ],
+  "should_not_trigger": [
+    "Rewrite this draft for me.",
+    "Compare two database schemas."
+  ]
+}

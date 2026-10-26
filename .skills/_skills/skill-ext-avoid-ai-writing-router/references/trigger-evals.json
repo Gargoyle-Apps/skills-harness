@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "skill": "skill-ext-avoid-ai-writing-router",
+  "evaluation_status": "Fixtures for manual assessment or a future host routing run; no automated routing result claimed.",
+  "should_trigger": [
+    "Scan this draft, rewrite it, then verify nothing important changed.",
+    "Help me choose an AI-writing cleanup mode."
+  ],
+  "should_not_trigger": [
+    "Only flag AI-writing patterns; do not rewrite.",
+    "Fix the router in my web app."
+  ]
+}

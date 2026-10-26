@@ -27,7 +27,7 @@ When a new tool gains a standard project-local config file:
 
 Follow the bundled **skill-author** skill (`.skills/_skills/skill-author/SKILL.md`). In short:
 
-> **Kit skills are unprefixed.** Skills added to this repo (`skills-harness`) ship as part of the kit and use bare names like `skill-author`, `harness-upgrade`. The naming-prefix convention in `skill-author` applies to **consumer repos** that install the kit — they prefix new skills with their repo initials (e.g. `uxpm-`, `gm-`). Do not add a prefix when authoring kit skills here.
+> **Locally authored kit skills are unprefixed.** Use bare names like `skill-author` and `harness-upgrade` here. Locally authored consumer skills use repo initials (e.g. `uxpm-`, `gm-`). External imports use the reserved `skill-ext-<source-name>` prefix in both places, with an `upstream:` source reference; use **skill-import** for the import and review workflow.
 
 1. Create `.skills/_skills/<name>/SKILL.md` using `skill-template` as a starting point.
 2. Fill in YAML frontmatter (`name`, `description`, `triggers`, `dependencies`, `version`).
@@ -35,11 +35,11 @@ Follow the bundled **skill-author** skill (`.skills/_skills/skill-author/SKILL.m
 4. Run `.skills/_harness/check.sh --link` to refresh every native target declared in `.skills/_meta.yml`.
 5. Run `.skills/_harness/check.sh` to verify index-to-directory consistency.
 
-Kit-bundled skills ship unprefixed (`skill-author`, `skill-reviewer`, `harness-subtree`, …). See [`.skills/_index.md`](.skills/_index.md) for the full list.
+Kit-authored skills ship unprefixed (`skill-author`, `skill-reviewer`, `harness-subtree`, …); bundled external imports retain `skill-ext-`. See [`.skills/_index.md`](.skills/_index.md) for the full list.
 
 Generate catalog rows only from installed skill frontmatter. The default is one table; optional split layouts and their ownership/migration rules are documented in [index-layout.md](.skills/_harness/index-layout.md). Use `build-index.sh --dry-run` before a layout change and `--write` after approval. Do not hand-edit generated rows or links. Reconciliation invokes the same generator; preserve human-authored routing prose outside generated blocks.
 
-New or changed skills with bundled scripts should pass **skill-reviewer** before merge. Consumer repos may document optional `upstream:` frontmatter on imported skills — see **skill-import**.
+New or changed skills with bundled scripts should pass **skill-reviewer** before merge. New external imports record at least their source repository and path in `upstream:`; include a resolved commit and date when available. Keep licenses and document adaptations in `references/upstream.md`. These references support manual refreshes and do not enforce synchronization — see **skill-import**.
 
 ## Testing
 

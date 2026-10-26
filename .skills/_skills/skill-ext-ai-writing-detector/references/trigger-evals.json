@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "skill": "skill-ext-ai-writing-detector",
+  "evaluation_status": "Fixtures for manual assessment or a future host routing run; no automated routing result claimed.",
+  "should_trigger": [
+    "Scan this text for AI-writing patterns without changing it.",
+    "Run the local AI-writing detector on draft.md."
+  ],
+  "should_not_trigger": [
+    "Rewrite this paragraph in my voice.",
+    "Does this score prove the student cheated?"
+  ]
+}

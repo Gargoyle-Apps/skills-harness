@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "skill": "skill-ext-false-positive-reviewer",
+  "evaluation_status": "Fixtures for manual assessment or a future host routing run; no automated routing result claimed.",
+  "should_trigger": [
+    "Does this detector score prove the student used AI?",
+    "Could these AI-writing flags be false positives?"
+  ],
+  "should_not_trigger": [
+    "Run a fresh scan of this text.",
+    "Rewrite this in a casual voice."
+  ]
+}

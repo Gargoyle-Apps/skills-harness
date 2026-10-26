@@ -140,6 +140,37 @@ For upgrading from an older harness version, use the bundled **harness-upgrade**
 3. Run `.skills/_harness/check.sh --link` to refresh every declared native target.
 4. For the full checklist, load the **skill-author** skill.
 
+### External skills: `skill-ext-`
+
+Skills imported from another project use `skill-ext-<source-name>`, for example `skill-ext-avoid-ai-writing`. This reserved prefix applies here and in consumer repos; it does not need a repo-initials prefix. Locally authored skills keep their existing naming rules.
+
+Each new import records an `upstream:` reference in its frontmatter. The repository URL and source path are the essentials; a ref, commit, and date make future comparisons easier:
+
+```yaml
+upstream:
+  repo: https://github.com/conorbronsdon/avoid-ai-writing
+  path: skills/avoid-ai-writing
+  ref: main
+  imported-commit: 209815cdeb4af942616daec89a5e0a706c804e3a
+  imported: 2026-10-25
+```
+
+This is a reference for manual refreshes, not a submodule, lockfile, or automatic updater. A linked `references/upstream.md` records the source version, license, and local adaptations. Use **skill-import** to compare and refresh a copy while preserving those adaptations. Existing skills do not need to be renamed retroactively.
+
+The initial external set comes from [Avoid AI Writing](https://github.com/conorbronsdon/avoid-ai-writing):
+
+| Skill | Use |
+|-------|-----|
+| `skill-ext-avoid-ai-writing` | Core editorial rules and explicit full-workflow invocation |
+| `skill-ext-avoid-ai-writing-router` | Coordinate a request with multiple writing stages |
+| `skill-ext-ai-writing-detector` | Scan and flag patterns without rewriting |
+| `skill-ext-voice-preserving-rewriter` | Return revised text while preserving voice and meaning |
+| `skill-ext-file-edit-in-place` | Apply requested edits to a named prose file |
+| `skill-ext-preservation-verifier` | Compare original and rewritten text |
+| `skill-ext-false-positive-reviewer` | Interpret flags and their limits |
+
+These skills work with model-only review; their optional mechanical checks require Node.js. The imported detector runs locally without package installation or network calls. The canonical rulebook and pattern catalog are shared through declared skill dependencies; specialized stages load only as needed.
+
 ## Updating the kit
 
 Merge or replace `.skills/_harness/` and bundled skills from upstream. Keep your custom skills under `.skills/_skills/` and your index rows. See the **harness-upgrade** skill for guided migration.
@@ -230,7 +261,7 @@ For progressive skill loading via MCP, see [skillport](https://github.com/gotala
 
 ## Kit version
 
-**Current release:** `1.7.0`
+**Current release:** `2.0.0`
 
 - **Canonical:** [`kit_version` in `.skills/_meta.yml`](.skills/_meta.yml)
 - **History:** [CHANGELOG.md](CHANGELOG.md)

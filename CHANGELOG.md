@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-10-25
+
+### Added
+
+- **External skill convention.** New imports use `skill-ext-<source-name>` with a lightweight `upstream:` reference and local adaptation notes. Import and naming guidance preserve these names in consumer repos; migration accepts the reserved prefix without changing local authorship rules.
+- **Avoid AI Writing imports.** Add seven skills from `conorbronsdon/avoid-ai-writing` v3.38.0 at commit `209815cdeb4af942616daec89a5e0a706c804e3a`, with prefixed handoffs, declared dependencies, local detector and preservation helpers, licenses, and refresh notes. Imported skills start at local version 1.0.0.
+
+### Changed
+
+- `skill-import` v1.1.0 records source references, preserves documented local adaptations on refresh, and imports complete runtime resources. `skill-author` v2.3.0 distinguishes external imports from kit- and consumer-authored skills.
+- **Naming contract for new imports.** Reserve `skill-ext-` across upstream and consumer repos rather than applying a consumer prefix to imported skills. Existing imports keep their names unless explicitly migrated. This major release marks the new external-skill convention and bundled skill family.
+
 ## [1.7.0] - 2026-10-20
 
 ### Fixed

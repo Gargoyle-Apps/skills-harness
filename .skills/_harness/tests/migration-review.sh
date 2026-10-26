@@ -70,6 +70,7 @@ skill "$update/.skills/_skills/kit-current" kit-current 'Local wording retained 
 skill "$update/.skills-harness/.skills/_skills/kit-current" kit-current 'Upstream wording for full migration.'
 skill "$update/.skills-harness/.skills/_skills/kit-renamed" kit-renamed 'Renamed upstream skill.'
 skill "$update/.skills/_skills/app-existing" app-existing 'Existing consumer skill.'
+skill "$update/.skills/_skills/skill-ext-writing" skill-ext-writing 'External import with its own prefix.'
 skill "$update/.skills/_skills/kit-local" kit-local 'A real directory must be kept.'
 skill "$update/.skills/_skills/kit-current.bak" kit-current 'Inactive backup with old name.'
 skill "$update/.skills/_skills/_internal" invalid-internal 'Inactive internal directory.'
@@ -93,6 +94,8 @@ grep -q '^+| kit-current | Local wording retained' "$fixture/update-preview"
 ! grep -q "consumer skill '.*\.bak'" "$fixture/update-preview"
 ! grep -q 'PLAN.*link.*\.bak' "$fixture/update-preview"
 test -L "$update/.skills/_skills/kit-removed"
+! grep -q "consumer skill 'skill-ext-writing'.*prefix" "$fixture/update-preview"
+grep -q "consumer skill 'kit-local'.*prefix" "$fixture/update-preview"
 test -L "$update/.skills/_skills/kit-old-name"
 test ! -e "$update/.skills/_skills/app-new"
 git -C "$update" diff --exit-code
@@ -103,6 +106,7 @@ test ! -L "$update/.skills/_skills/kit-removed"
 test ! -L "$update/.skills/_skills/kit-old-name"
 test -f "$update/.skills/_skills/kit-renamed/SKILL.md"
 test -d "$update/.skills/_skills/kit-local"
+test -d "$update/.skills/_skills/skill-ext-writing"
 test ! -L "$update/.skills/_skills/kit-current"
 test -L "$update/.skills/_skills/app-foreign"
 test -L "$update/.skills/_skills/app-foreign-kit-path"

@@ -579,8 +579,9 @@ fi
 ALLOWED_PREFIXES_DISPLAY="$(printf '%s' "$ALLOWED_PREFIXES" | sed 's/^ //; s/ /, /g')"
 
 prefix_match() {
-  # Returns 0 if $1 starts with any prefix in $ALLOWED_PREFIXES, else 1.
+  # External imports have a reserved prefix independent of consumer ownership.
   local name="$1" p
+  [[ "$name" == skill-ext-?* ]] && return 0
   for p in $ALLOWED_PREFIXES; do
     [[ "$name" == "$p"* ]] && return 0
   done

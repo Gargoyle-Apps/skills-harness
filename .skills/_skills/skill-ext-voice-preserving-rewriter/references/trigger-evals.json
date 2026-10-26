@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "skill": "skill-ext-voice-preserving-rewriter",
+  "evaluation_status": "Fixtures for manual assessment or a future host routing run; no automated routing result claimed.",
+  "should_trigger": [
+    "Remove AI-isms from this paragraph and return the rewrite.",
+    "Rewrite this while keeping my voice."
+  ],
+  "should_not_trigger": [
+    "Audit this without rewriting.",
+    "Edit draft.md in place."
+  ]
+}

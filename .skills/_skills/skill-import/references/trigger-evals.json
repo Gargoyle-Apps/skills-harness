@@ -6,7 +6,9 @@
     "vendor the deploy skill from acme/tools",
     "refresh our imported skill from upstream",
     "pull the latest version of the vendored skill",
-    "update the vendored copy from GitHub"
+    "update the vendored copy from GitHub",
+    "bring these external skills in using the skill-ext- prefix",
+    "refresh skill-ext-avoid-ai-writing using its upstream reference"
   ],
   "should_not_trigger": [
     "export our skill to another team",

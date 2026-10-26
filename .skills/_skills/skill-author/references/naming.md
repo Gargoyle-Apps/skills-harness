@@ -4,7 +4,13 @@ Read this reference only when deriving, choosing, or validating a new skill name
 
 ## Default rule
 
-Skills shipped by the upstream repository whose root directory is `skills-harness` are unprefixed. Skills authored in a consumer repository use `<repo-prefix>-<name>` so their ownership is visible and names do not collide across repositories.
+Locally authored kit skills in the upstream `skills-harness` repository are unprefixed. Skills authored in a consumer repository use `<repo-prefix>-<name>` so their ownership is visible and names do not collide across repositories. External imports use the reserved `skill-ext-<source-name>` convention in either repository, with an upstream reference; do not add a consumer prefix to them.
+
+## External imports
+
+Use **skill-import** to bring in external skills. The directory, frontmatter name, dependencies, and handoffs use the `skill-ext-` name. Record the source repository and skill path in `upstream:`; a ref, resolved commit, date, and linked adaptation note help future refreshes. This is a reference convention, not automatic synchronization. Keep an existing `skill-ext-` prefix once. If two sources would collide, add a short source-owner qualifier after `skill-ext-` and record the original name. Do not rename existing imports or locally authored skills just to adopt this convention.
+
+## Consumer prefix derivation
 
 Derive the default prefix from the consumer repository's root directory:
 
@@ -38,10 +44,10 @@ prefixes:
 
 When `prefixes:` exists:
 
-- Every consumer-authored skill starts with one listed prefix.
+- Every consumer-authored skill starts with one listed prefix. External `skill-ext-` imports are exempt and need no entry here.
 - Choose the prefix matching the skill family; ask the user only when context cannot decide safely.
 - The list replaces the derived default. A single entry is the supported override for a single-family repo.
 - Each entry ends in `-` and contains only lowercase alphanumerics and hyphens.
-- Kit-bundled skills remain unprefixed.
+- Locally authored kit skills remain unprefixed; kit-bundled external imports retain `skill-ext-`.
 
 When `prefixes:` is absent, use the derived default. Declare multiple prefixes only when one prefix cannot describe the repository's actual skill families. `.skills/_harness/migrate-to-subtree.sh` accepts the same declared list.

@@ -6,7 +6,7 @@ triggers:
   - new skill
   - register a skill
 dependencies: []
-version: "2.2.0"
+version: "2.3.0"
 ---
 
 # Skill Author
@@ -19,8 +19,9 @@ version: "2.2.0"
 ## Instructions
 
 1. Choose the name:
-   - In the upstream `skills-harness` repo, keep kit skill names unprefixed.
-   - In a consumer repo, prefix the name using `.skills/_meta.yml` or the repo directory name.
+   - For an external import, use `skill-ext-<source-name>` and record its origin through **skill-import**. This reserved prefix applies in upstream and consumer repos without an additional repo prefix.
+   - For locally authored kit skills in upstream `skills-harness`, keep names unprefixed.
+   - For locally authored consumer skills, prefix the name using `.skills/_meta.yml` or the repo directory name.
    - Read [references/naming.md](references/naming.md) when deriving, choosing, or validating a prefix. Do not rename existing unprefixed skills unless asked.
 2. Create `.skills/_skills/<name>/` and copy `.skills/_skills/skill-template/SKILL.md` into it. Load `skill-template` only when canonical layout or refactor guidance beyond that scaffold is needed.
 3. Fill in frontmatter. `name` must exactly match the directory; keep `description` within 1–1024 characters and include what the skill does, when it loads, and relevant near-miss exclusions. For optional `compatibility` and `metadata`, follow **skill-template** when those fields are needed.
