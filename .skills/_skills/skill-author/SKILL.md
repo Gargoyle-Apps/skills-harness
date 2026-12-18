@@ -6,7 +6,7 @@ triggers:
   - new skill
   - register a skill
 dependencies: []
-version: "2.3.1"
+version: "2.4.0"
 ---
 
 # Skill Author
@@ -18,7 +18,7 @@ version: "2.3.1"
 
 ## Instructions
 
-1. Choose the name:
+1. Choose a name that identifies the work even when the host only lists names and paths.
    - For an external import, use `skill-ext-<source-name>` and record its origin through **skill-import**. This reserved prefix applies in upstream and consumer repos without an additional repo prefix.
    - For locally authored kit skills in upstream `skills-harness`, keep names unprefixed.
    - For locally authored consumer skills, prefix the name using `.skills/_meta.yml` or the repo directory name.
@@ -26,11 +26,11 @@ version: "2.3.1"
 2. Create `.skills/_skills/<name>/` and copy `.skills/_skills/skill-template/SKILL.md` into it. Load `skill-template` only when canonical layout or refactor guidance beyond that scaffold is needed.
 3. Fill in frontmatter. `name` must exactly match the directory; keep `description` within 1–1024 characters and include what the skill does, when it loads, and relevant near-miss exclusions. For optional `compatibility` and `metadata`, follow **skill-template** when those fields are needed.
 4. Write imperative, agent-facing instructions in lite, direct prose. Keep one default per concept and include a brief reason only when it changes behavior.
-5. Add natural-language `triggers` that repeat intent already expressed by the description. Test a realistic positive phrase and a near miss against the description alone; if routing is unclear, fix the description and retest. Prefixes and fallback-index notes cannot supply missing native routing scope.
+5. Add natural-language `triggers` that repeat intent already expressed by the description. Try a realistic request and a near miss among competing names and paths, then with descriptions visible. Test targeted index fallback separately for missing or ambiguous candidates. Fix unclear scope at the source and retest.
 6. List only unconditional runtime companions in `dependencies`; load branch-specific companions in the relevant body step. Use `dependencies: []` when none. Avoid cycles.
 7. Put bundled files in the standard subdirectories and link every file from `SKILL.md`:
    - `scripts/` for executable helpers
-   - `references/` for on-demand guidance
+   - `references/` for on-demand guidance. Declare mandatory reads as described in `.skills/_harness/activation.md` to include them in size estimates.
    - `assets/` for templates, schemas, images, or data
 8. Run `.skills/_harness/build-index.sh --write`; never hand-edit `.skills/_index.md`.
 9. Run `.skills/_harness/check.sh --link`, then `.skills/_harness/check.sh`.
@@ -46,17 +46,15 @@ version: "2.3.1"
 - Optional `compatibility` records environment requirements; `metadata` holds string annotations such as `family`. Repeat selection-critical requirements in `description`, because hosts may not expose optional fields during discovery.
 - Use phrases users naturally say as triggers, not broad single words or internal jargon.
 - Set `version`; make `dependencies` explicit.
-- Optional trigger cases live in [references/trigger-evals.json](references/trigger-evals.json).
+- For routing tests, use [references/trigger-evals.json](references/trigger-evals.json) as an example. See `.skills/_harness/evaluation.md` for matched runs across hosts.
 
 ### Body
 
-Order content for an agent that just loaded it:
+State the requested outcome, limits and evidence of completion. Explain what the agent may do independently, when to ask, what to do if a check fails and where to stop. Include only the sections needed for this task.
 
-1. When to use it, including meaningful anti-triggers.
-2. Ordered instructions, with links to bundled resources at the step that needs them.
-3. Examples only when they remove ambiguity.
-4. Failure handling and verification.
-5. Rare edge cases or notes.
+- For analysis, give the criteria and evidence the answer must cover. Let the agent choose the method.
+- For repeatable work, give one recommended path and identify where it can vary.
+- For fragile operations, specify the order, approvals, verification and recovery steps. Model confidence never grants permission.
 
 Keep `SKILL.md` lean. Move optional detail to a reference and gate its load. Do not split one coherent workflow into extra skills merely to shorten the body.
 

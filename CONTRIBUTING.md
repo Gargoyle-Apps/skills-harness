@@ -1,6 +1,6 @@
 # Contributing to skills-harness
 
-This kit is file-only with no runtime, so contributions are documentation and template changes. Here's how to work on each area.
+The kit uses files for discovery and Bash for core maintenance. Optional tools support evaluation and strict packaging. Keep them independent of setup and the core checks.
 
 ## Changing the Rules block
 
@@ -52,16 +52,26 @@ Use the validation script, zero-dependency smoke suite, and targeted manual test
   - Rules blocks in all templates match `_rules.md`
   - When `.skills-harness/` exists or `consumer_skills_dir:` is declared, `_skills/<name>/` directory symlinks point at the expected kit or consumer targets (and `check.sh` prints `directory symlink → <target> ✓` on success — do not use `readlink` on inner `SKILL.md` paths; see **harness-subtree**)
   - Every path declared under `_meta.yml` `native_targets:` exists and mirrors `_skills/`; undeclared legacy installs are distinguished from configured-but-broken ones
-  - Dependency target/cycle and context-health warnings (transitive bodies, native metadata, index growth, skill size)
+  - Dependency targets and cycles, listing estimates with and without descriptions, index growth, skill size and [declared reference costs](.skills/_harness/activation.md)
   - Use **`check.sh --link`** or **`SKILLS_AUTO_LINK=1`** to create/sync all declared native targets before validating
 
 - Run the **smoke suite** with `PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/bash .skills/_harness/tests/smoke.sh` to keep nested shell invocations on macOS Bash 3.2. It covers declared-target creation, missing-target failure, the undeclared empty-target path, dependency diagnostics, subtree migration sync, clean Cursor single-surface setup, and conflict scanning in Codex's current and legacy user-skill paths. It also runs standalone `tests/indexes.sh`, `tests/optional-frontmatter.sh`, `tests/migration-review.sh`, and `tests/pipeline-review.sh` for catalog generation/reconciliation, optional field contracts, upstream removal, backup exclusion, and quiet diagnostics.
 
+- The smoke suite also checks conditional reference costs. For changes to optional tools, run their disposable tests separately.
+
+  ```bash
+  python3 .skills/_harness/tests/evaluation.py
+  ruby .skills/_harness/tests/portable.rb
+  ```
+
+  The [evaluation guide](.skills/_harness/evaluation.md) covers blind routing prompts, graded tasks and matched provider runs. Keep observed results separate from synthetic scoring tests. For [portable packages](.skills/_harness/portable.md), verify source files stay unchanged and inspect companion instructions before distribution.
+
 - **Manual smoke test** (before a release):
   1. Create a fresh temp directory; copy `AGENTS_skills.md` and `.skills/` into it.
   2. For at least one AGENTS-based and one sidecar template: follow SETUP; confirm destination file has no SETUP block and contains the harness.
-  3. Verify a native host routes from `name` + `description` without eagerly reading the full index; verify targeted index fallback separately.
-  4. Verify the agent can follow `skill-author` to add a trivial skill.
+  3. Verify that the installed names match across hosts. Record host version and which descriptions are visible. Test one clear match and one near miss with descriptions visible, then with names and paths only where supported.
+  4. Check that a missing or ambiguous candidate leads to a targeted search. Repeat with discovery unavailable. Include a task needing no skill. Record unavailable conditions instead of claiming coverage.
+  5. Verify the agent can follow `skill-author` to add a trivial skill.
 
 ## Versioning
 
@@ -78,19 +88,19 @@ Use the validation script, zero-dependency smoke suite, and targeted manual test
 
 - Templates use **append with `## Skills Harness` heading** as the standard merge strategy.
 - SETUP blocks are ephemeral; harness content is permanent. Keep them clearly separated with `<!-- SETUP -->` / `<!-- END SETUP -->` comments.
-- Skills use kebab-case directory names, one-sentence descriptions, and phrase-based triggers.
+- Skills use task-specific kebab-case directory names, self-contained descriptions and natural trigger phrases. Give flexible tasks decision criteria and fragile tasks explicit sequences. Document completion evidence, stop conditions and any approvals.
 
 ## Frontmatter compatibility
 
 All `SKILL.md` files must include `name` and `description` in YAML frontmatter per the [agentskills.io specification](https://agentskills.io/specification). These fields enable native IDE discovery across Cursor, Windsurf, Cline, Codex, Copilot, Claude Code, Gemini CLI, Roo Code, and OpenCode.
 
-Harness-specific fields (`triggers`, `dependencies`, `version`) are recommended and used by the harness index. IDEs that don't recognize them silently ignore them.
+The harness requires `triggers`, `dependencies` and `version` in source files. Native discovery varies by host. Strict validators can reject these keys and `upstream`. Keep them in the source and generate a separate [strict export](.skills/_harness/portable.md) when needed.
 
 | Field | Required by | Purpose |
 |-------|-------------|---------|
 | `name` | agentskills.io + harness | Must match directory name (kebab-case, 1–64 chars) |
 | `description` | agentskills.io + harness | 1–1024 chars; used for native IDE matching and the index |
-| `triggers` | harness only | Phrases that cause the harness to load the skill |
+| `triggers` | harness only | User phrases for targeted catalog lookup |
 | `dependencies` | harness only | Other skills to load first |
 | `version` | harness only | Semver for humans |
 | `compatibility` | optional Agent Skills field | Environment requirements, 1–500 characters when present |
@@ -111,13 +121,13 @@ Both `check.sh`, `link.sh`, and `skill-conflicts.sh` derive paths from their own
 | `SKILLS_RULES` | check | `_rules.md` in harness dir |
 | `SKILLS_META` | check, link | `../_meta.yml` relative to harness |
 | `SKILLS_CHECK_KIT_SURFACES` | check | auto: `0` if `.skills-harness/` exists at repo root or `_meta.yml` has `role: consumer`; otherwise `1`. Set explicitly to override. |
-| `SKILLS_AUTO_LINK` | check | `0` (default). Set to `1` to create/sync declared `native_targets` before validating (same as `--link`). |
-| `SKILLS_NATIVE_METADATA_LIMIT` | check | `8000` characters |
-| `SKILLS_TRANSITIVE_WARN_BYTES` | check | `20000` bytes |
+| `SKILLS_AUTO_LINK` | check | `0` (default). Set to `1` to sync declared native targets before validating. A `--context` report requires explicit `--link` for repairs. |
+| `SKILLS_NATIVE_METADATA_LIMIT` | check | `8000` characters for the larger listing estimate |
+| `SKILLS_TRANSITIVE_WARN_BYTES` | check | `20000` bytes for the base or a declared scenario |
 | `SKILLS_INDEX_WARN_BYTES` | check | `12000` bytes |
 | `SKILLS_SKILL_LARGE_LINES` / `SKILLS_SKILL_SPLIT_LINES` | check | `180` / `350` lines |
 
-`check.sh` also accepts `--quiet` (suppress success output while retaining warnings and failure diagnostics) and `--link` (create/sync every declared native target).
+`check.sh` also accepts `--quiet` (suppress routine success output), `--context` (show estimates even below thresholds) and `--link` (sync every declared native target).
 
 ## Symlink helper (`link.sh`)
 

@@ -1,0 +1,7 @@
+always	references/quality-checks.md
+always	references/security-checks.md
+always	references/output-format.md
+description-review	references/description-cost.md
+plugin-review	references/plugin-checks.md
+plugin-description-review	references/plugin-checks.md
+plugin-description-review	references/description-cost.md

@@ -8,7 +8,7 @@ triggers:
   - skill layout
   - refactor to skill
 dependencies: []
-version: "1.5.1"
+version: "1.6.0"
 ---
 
 # Skill Template
@@ -19,7 +19,7 @@ Pair with **skill-author** for registration, index sync, and review.
 
 ## When to use this skill
 
-Load when the user needs the canonical skill layout, is creating a new skill, or is converting an existing rule or doc into the standard format.
+Use for format questions and conversions. For new skills, start with **skill-author** and consult this scaffold as needed.
 
 ## Skill directory layout
 
@@ -43,13 +43,15 @@ Do **not** place scripts or extra markdown loose at the skill root; `check.sh` w
 
 1. Copy this file to `.skills/_skills/<name>/SKILL.md`.
 2. Set `name` to match the directory name exactly — kebab-case, 1–64 characters, lowercase alphanumeric and hyphens only, no leading/trailing/consecutive hyphens ([agentskills.io](https://agentskills.io/specification) `name` rules).
-3. Write a self-sufficient `description`, 1–1024 characters: what the skill does, when it loads, and relevant exclusions that distinguish nearby skills. Native hosts route from this text without harness-only fields or index notes ([agentskills.io](https://agentskills.io/specification) `description` rules).
+3. Test the name among neighboring paths without descriptions. Write a self-sufficient [description](https://agentskills.io/specification) of 1–1024 characters with the outcome, selection criteria and relevant exclusions. Some hosts omit descriptions. Test targeted index lookup when the name alone leaves doubt.
 4. List natural-language `triggers` users might say; keep their routing distinctions present in the description too. Prefix families are deployment/ownership conventions, not a mandatory family-first loading step.
 5. Put only unconditional runtime companions in `dependencies`; load branch-specific companions from the body step that needs them.
-6. Fill **When to use**, **Instructions**, and **Examples** for the agent.
+6. Set the outcome and completion checks. For judgment calls, explain the criteria. For repeatable work, recommend a default. For fragile operations, specify order, permissions, checks and failure handling.
 7. If the skill needs bundled files, add `scripts/`, `references/`, and/or `assets/` and link to them from `SKILL.md` with relative paths. Optional trigger evals: `references/trigger-evals.json`.
 
 ## Optional portability fields
+
+Keep the harness fields in the source. For a destination that accepts only standard keys, follow `.skills/_harness/portable.md` and check that the destination can resolve the required companions.
 
 Use `compatibility` only for specific environment requirements (1–500 characters). Use `metadata` for optional string annotations. These fields travel with the skill; host support varies, so selection-critical requirements must also appear in `description`.
 
@@ -72,14 +74,17 @@ Use these sections as needed — delete unused headings rather than leaving them
 - Concrete trigger one.
 - Concrete trigger two.
 
-## Prerequisites
+## Outcome and boundaries
 
-Skip if none.
+Describe the deliverable, required inputs, what may proceed independently and which actions require approval.
 
 ## Instructions
 
-1. First step.
-2. Verification step.
+Give decision criteria or the required sequence. Link resources at the step that needs them.
+
+## Completion
+
+State how to verify the result, what evidence to report, and where to stop on success or failure.
 
 ## Examples
 
@@ -98,7 +103,7 @@ Skip if none.
 
 ## Examples
 
-- "Add a skill for our deploy checklist" → use this template, then register via **skill-author** (`build-index.sh --write`).
+- "Add a skill for our deploy checklist" → start with **skill-author**. Use this scaffold for layout and keep the approval and rollout checks explicit.
 - "Skill with a validation script" → put `scripts/<name>.sh` in the skill dir and tell the agent to run it from **Instructions**.
 
 ---
@@ -119,7 +124,7 @@ Steps:
 
 Common sources to refactor:
 - Cursor .mdc rules → extract procedural ones as skills, keep declarative ones as rules
-- AGENTS.md sections → any multi-step workflow becomes a skill
+- AGENTS.md sections → extract reusable workflows with a clear trigger
 - Inline comments or README instructions → if an agent needs to follow them, they're a skill
 
 What stays in AGENTS.md / harness files (not skills):
@@ -128,7 +133,7 @@ What stays in AGENTS.md / harness files (not skills):
 - Pointers to the index
 
 What becomes a skill:
-- Any multi-step workflow
+- Repeatable workflows where local guidance improves outcomes
 - Domain-specific knowledge (how to use a particular tool or API)
 - Anything the agent should only load when relevant
 -->

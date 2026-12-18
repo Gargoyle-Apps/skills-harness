@@ -2,6 +2,12 @@
 
 Read this reference only when deriving, choosing, or validating a new skill name.
 
+## Test the name without a description
+
+Compare the actual directory names and paths a host would show. After any required prefix, use task words that separate neighboring actions. For example, `ops-preview-restore` and `ops-restore-backup` distinguish a preview from a write better than `ops-recovery` and `ops-helper`. Check one request for each neighbor and one that needs neither. A name identifies a candidate. The skill still has to enforce its own scope and approvals.
+
+If an existing name is ambiguous, test targeted lookup by user intent before proposing a rename. Record any misses and check references, dependencies and explicit invocations before a separately requested migration.
+
 ## Default rule
 
 Locally authored kit skills in the upstream `skills-harness` repository are unprefixed. Skills authored in a consumer repository use `<repo-prefix>-<name>` so their ownership is visible and names do not collide across repositories. External imports use the reserved `skill-ext-<source-name>` convention in either repository, with an upstream reference; do not add a consumer prefix to them.

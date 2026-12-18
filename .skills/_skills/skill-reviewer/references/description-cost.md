@@ -4,7 +4,7 @@ Load for Q1/Q7 when descriptions change or discovery cost warrants a finding. Re
 
 ## Review procedure
 
-1. Read the description without harness `triggers`, prefix conventions, index notes, or body text. Confirm that it states the outcome, selection context, and distinctions needed to avoid near misses.
+1. Record which metadata is visible. With only names and paths, check whether the name identifies the task or a targeted fallback is necessary. Shortening an omitted description saves nothing on that listing. Separately, check whether the description states the outcome, selection context and exclusions without relying on harness `triggers`, prefix conventions, index notes or body text.
 2. Identify removable procedure, repeated outcome lists, or body summaries. Keep natural language, environmental requirements that affect selection, necessary exclusions, and routing-relevant safety boundaries. Do not weaken body approval or execution gates.
 3. Propose a concrete alternative only when it preserves that selection contract. Measure the decoded description string in characters, excluding YAML quotes; show before/after counts. If aggregate native metadata is available, report its scope and counting method separately. Neither the 1,024-character spec cap nor a configurable warning is a target length.
 4. Run the same positive and near-miss prompts against the original and proposed descriptions, with expected answers hidden. Supply the same competing skill metadata and host/model settings to both runs. Test native matching without harness-only hints; record selected skill or no match, expected outcome, and regressions. Keep descriptions self-sufficient even if fallback tests also pass.
@@ -36,4 +36,4 @@ Replacing the preceding description with “Restores database backups. Use for r
 
 ## Separate the measurements
 
-Native names/descriptions, activated bodies/dependencies/references, and fallback reads are different costs. Count each with its own unit and provenance; do not claim an index reduction lowers native metadata. The downstream consumer motivating this guidance estimated 15,890 native-metadata characters while its fallback index shrank from 52,833 to 38,441 bytes. Those are consumer measurements, not this kit's baseline or host token limits.
+Measure the visible listing, activated files and fallback reads separately. Count each with its own unit and provenance. A downstream consumer estimated 15,890 native metadata characters while its fallback index shrank from 52,833 to 38,441 bytes. Those are consumer measurements. Its index savings do not change discovery cost.

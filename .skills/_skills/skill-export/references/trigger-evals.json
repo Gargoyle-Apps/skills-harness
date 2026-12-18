@@ -2,6 +2,7 @@
   "schema_version": "1.0",
   "skill": "skill-export",
   "should_trigger": [
+    "Package this skill in a fresh local folder for a host that only accepts standard frontmatter. Do not upload it.",
     "export this skill to another repo",
     "publish our deploy skill downstream",
     "share this skill with the platform team",
@@ -9,6 +10,7 @@
     "open a PR in the target repo with this skill"
   ],
   "should_not_trigger": [
+    "Only validate the standard frontmatter of this local package without publishing it",
     "import a skill from upstream",
     "write a new skill from scratch",
     "refresh a vendored skill copy",

@@ -2,11 +2,13 @@
 
 - Source: [https://github.com/conorbronsdon/avoid-ai-writing](https://github.com/conorbronsdon/avoid-ai-writing).
 - Original skill: `avoid-ai-writing` at [`skills/avoid-ai-writing`](https://github.com/conorbronsdon/avoid-ai-writing/tree/e9a4c02c021c4e0246de1865e4864e4448d093e4/skills/avoid-ai-writing).
-- Source version: `3.42.0`; local adaptation version: `1.1.0`.
+- Source version: `3.42.0`. Local adaptation version: `1.1.1`.
 - Imported from `main` at `e9a4c02c021c4e0246de1865e4864e4448d093e4` on 2026-12-18.
 - Copyright and licensing: Conor Bronsdon; packaging contributions by Mamdouh Aboammar. The upstream MIT license and notice are retained in `assets/`.
 
 ## Local adaptations
+
+- Keep the local `references/activation.tsv` declaration for the complete pattern catalog required on audits and rewrites. It measures the existing requirement without changing it.
 
 - Rename this skill and its handoffs to the `skill-ext-` names. Add harness discovery fields, stage-specific descriptions, and this source reference. Original repository URLs remain unchanged.
 - This skill is the canonical rulebook; it has no runtime skill dependency. Specialized skills declare it as a dependency for rules without starting a separate rewrite.

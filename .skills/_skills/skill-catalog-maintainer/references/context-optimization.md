@@ -14,16 +14,14 @@ From the repository root, record direct size for each target:
 wc -lc .skills/_skills/<name>/SKILL.md
 ```
 
-Expose exact catalog estimates by setting reporting thresholds to zero for one read-only check:
+Run the read-only report and measure the fallback separately.
 
 ```bash
-SKILLS_TRANSITIVE_WARN_BYTES=0 \
-SKILLS_NATIVE_METADATA_LIMIT=0 \
-SKILLS_INDEX_WARN_BYTES=0 \
-  /bin/bash .skills/_harness/check.sh --quiet
+.skills/_harness/check.sh --context
+wc -c .skills/_index.md
 ```
 
-Use ordinary `check.sh` defaults for pass/fail judgment; zero thresholds above only expose measurements.
+Compare the listing estimates with the host's actual visibility. If it omits descriptions, first investigate name ambiguity and the cost of targeted fallback. For split indexes, measure the child files actually consulted. Use `.skills/_harness/activation.md` to check mandatory reads, including conditional ones. The estimates cover declared files and cannot prove what the host read.
 
 ## Optimization order
 
@@ -31,7 +29,7 @@ Use ordinary `check.sh` defaults for pass/fail judgment; zero thresholds above o
 2. Tighten routing metadata:
    - Keep `description` focused on what the skill does and when it loads.
    - Remove procedural detail and repeated outcomes; keep descriptions self-sufficient without harness `triggers`, prefixes, or index notes. Shared routing terms are valid.
-   - Keep natural trigger phrases and update trigger evals, including near misses.
+   - Keep natural trigger phrases and update trigger evals, including near misses. Test the same cases with and without descriptions.
 3. Prune dependency cost:
    - Keep only companions needed on every invocation in `dependencies`.
    - Load branch-specific companions in the exact body step that needs them.

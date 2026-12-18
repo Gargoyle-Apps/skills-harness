@@ -7,8 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `check.sh --context` reports listing sizes with and without descriptions. It counts required references alongside dependencies and shows conditional costs separately. The writing core v1.1.1 and `harness-subtree` v1.7.1 declare existing reads without changing their workflows. Reports ignore implicit link repair.
+- Optional offline evaluation with `evaluate.py` prepares blind routing and task prompts and scores host observations. Optional `portable.rb` validates strict headers and stages local copies with required siblings and separate harness metadata.
+
 ### Changed
 
+- Shortened the shared rules across all ten templates. Hosts can use visible names, paths and descriptions, then search the index for missing or ambiguous matches. `harness-upgrade` v1.4.0 distinguishes file-copy discovery work from subtree updates. `skill-export` v1.1.0 separates local packaging from publication.
+- `skill-author` v2.4.0, `skill-template` v1.6.0, `skill-reviewer` v1.4.0 and `skill-catalog-maintainer` v1.4.0 cover discovery differences, appropriate procedural detail, completion evidence and measuring required reads.
 - Refreshed all seven Avoid AI Writing imports to local v1.1.0 from upstream main (`e9a4c02c021c`, source version 3.42.0). Added read-only structure review, optional voice samples and edit receipts, and more checks for changed claims. Standalone comparisons stop with findings and residual checks retain the selected detector settings.
 
 ### Removed

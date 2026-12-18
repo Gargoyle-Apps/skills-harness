@@ -10,23 +10,27 @@ set -euo pipefail
 #   6. Rules blocks in all templates match the canonical _rules.md
 #   7. _skills/<name>/ entry topology (directory symlinks for kit/consumer shims) when applicable
 #   8. Declared native discovery targets exist and mirror _skills/
-#   9. Dependency graph, skill-size, index-size, and native metadata health
+#   9. Dependency graph, required references, skill-size, index-size, and discovery health
 #  10. kit_version in _meta.yml matches newest CHANGELOG release, README, and AGENTS_skills.md
 #
 # Options:
 #   --quiet              Suppress success output; retain warnings and errors
+#   --context            Show discovery and activation estimates, even below thresholds
 #   --link               Create/sync every declared native discovery target, then validate
-#   SKILLS_AUTO_LINK=1   Same as --link
+#   SKILLS_AUTO_LINK=1   Same as --link except during a --context report
 
 QUIET=false
 AUTO_LINK=false
+SHOW_CONTEXT=false
 for arg in "$@"; do
   case "$arg" in
     --quiet) QUIET=true ;;
     --link)  AUTO_LINK=true ;;
+    --context) SHOW_CONTEXT=true ;;
     -h|--help)
-      echo "Usage: $(basename "$0") [--quiet] [--link]" >&2
+      echo "Usage: $(basename "$0") [--quiet] [--link] [--context]" >&2
       echo "  --link  Create/sync native_targets declared in .skills/_meta.yml" >&2
+      echo "  --context  Show estimates and ignore SKILLS_AUTO_LINK (see activation.md)" >&2
       exit 0
       ;;
     -*)
@@ -35,7 +39,9 @@ for arg in "$@"; do
       ;;
   esac
 done
-[[ "${SKILLS_AUTO_LINK:-}" == "1" ]] && AUTO_LINK=true
+if ! $SHOW_CONTEXT && [[ "${SKILLS_AUTO_LINK:-}" == "1" ]]; then
+  AUTO_LINK=true
+fi
 
 # Resolve the script's own location WITHOUT following symlinks, so subtree-vendored
 # installs (where .skills/_harness/ is a symlink into .skills-harness/.skills/_harness/)
@@ -183,10 +189,53 @@ done
 
 metrics_tmp="$(mktemp)"
 deps_tmp="$(mktemp)"
-trap 'rm -f "$metrics_tmp" "$deps_tmp"' EXIT HUP INT TERM
+refs_tmp="$(mktemp)"
+trap 'rm -f "$metrics_tmp" "$deps_tmp" "$refs_tmp"' EXIT HUP INT TERM
+
+# Optional declarations describe complete reads, not every resource linked
+# from SKILL.md. Allow the kit's skill directory symlink, never a link below it.
+record_activation_refs() {
+  local owner="$1" root="$2" file="$2/references/activation.tsv"
+  local row scope path part remaining bytes location line=0 LC_ALL=C
+  [[ -e "$file" || -L "$file" ]] || return 0
+  if [[ -L "$root/references" || -L "$file" || ! -f "$file" || ! -r "$file" ]]; then
+    err "$owner/references/activation.tsv must be a readable regular file without symlinks"
+    return
+  fi
+  while IFS= read -r row || [[ -n "$row" ]]; do
+    ((++line))
+    row="${row%$'\r'}"
+    [[ -z "$row" || "$row" == '#'* ]] && continue
+    location="$owner/references/activation.tsv:$line"
+    scope="${row%%$'\t'*}"
+    path="${row#*$'\t'}"
+    if [[ ! "$scope" =~ ^[a-z][a-z0-9-]*$ || ! "$path" =~ ^references/([A-Za-z0-9_][A-Za-z0-9_.-]*/)*[A-Za-z0-9_][A-Za-z0-9_.-]*$ || "$path" == references/activation.tsv ]]; then
+      err "$location: expected scope<TAB>references/file (see activation.md)"
+      continue
+    fi
+    part="$root"
+    remaining="$path"
+    while :; do
+      part="$part/${remaining%%/*}"
+      if [[ -L "$part" ]]; then
+        err "$location: symlink in required reference $path"
+        continue 2
+      fi
+      [[ "$remaining" == */* ]] || break
+      remaining="${remaining#*/}"
+    done
+    if [[ ! -f "$part" || ! -r "$part" ]]; then
+      err "$location: missing or unreadable required reference $path"
+      continue
+    fi
+    bytes="$(wc -c < "$part")"
+    printf '%s\t%s\t%s\t%s\n' "$owner" "$scope" "$path" "$bytes" >> "$refs_tmp"
+  done < "$file"
+}
 
 catalog_names=()
 native_metadata_estimate=0
+native_name_estimate=0
 
 if [[ -d "$SKILLS_DIR" ]]; then
   for skill_file in "$SKILLS_DIR"/*/SKILL.md; do
@@ -226,7 +275,9 @@ if [[ -d "$SKILLS_DIR" ]]; then
     fi
 
     printf '%s\t%s\t%s\t%s\n' "$dir_name" "$skill_bytes" "$skill_lines" "$fm_description" >> "$metrics_tmp"
+    record_activation_refs "$dir_name" "${skill_file%/SKILL.md}"
     representative_path=".agents/skills/$dir_name/SKILL.md"
+    native_name_estimate=$((native_name_estimate + ${#dir_name} + ${#representative_path} + 2))
     native_metadata_estimate=$((native_metadata_estimate + ${#dir_name} + ${#fm_description} + ${#representative_path} + 3))
 
     while IFS= read -r dep; do
@@ -309,9 +360,18 @@ done <<EOF
 $cycles
 EOF
 
-transitive_reports="$(awk -F '\t' -v limit="$TRANSITIVE_WARN_BYTES" '
-  FILENAME == ARGV[1] { size[$1]=$2; next }
-  NF >= 2 { edge[$1 SUBSEP $2]=1 }
+transitive_reports="$(awk -F '\t' '
+  FILENAME == ARGV[1] { roots[++count]=$1; size[$1]=$2; next }
+  FILENAME == ARGV[2] { edge[$1 SUBSEP $2]=1; next }
+  {
+    resource=$1 SUBSEP $3
+    bytes[resource]=$4
+    if ($2=="always") required[resource]=1
+    else {
+      if (!known[$2]++) scopes[++scope_count]=$2
+      conditional[resource SUBSEP $2]=1
+    }
+  }
   function total(n,    key, pair, subtotal) {
     if (seen[n] == generation) return 0
     seen[n]=generation
@@ -323,25 +383,64 @@ transitive_reports="$(awk -F '\t' -v limit="$TRANSITIVE_WARN_BYTES" '
     return subtotal
   }
   END {
-    for (n in size) {
-      generation++
-      bytes=total(n)
-      if (bytes > limit) print n "\t" bytes
+    # Use the same reachability set as the dependency sum. Each named
+    # scenario adds to the common path independently, never to another mode.
+    for (generation=1; generation<=count; generation++) {
+      n=roots[generation]
+      bodies=total(n)
+      common=0
+      for (key in required) {
+        split(key, p, SUBSEP)
+        if (seen[p[1]]==generation) common+=bytes[key]
+      }
+      for (key in conditional) {
+        split(key, p, SUBSEP)
+        resource=p[1] SUBSEP p[2]
+        if (seen[p[1]]==generation && !(resource in required)) extra[p[3]]+=bytes[resource]
+      }
+      peak=base=bodies+common
+      peak_scope="always"
+      summary=sprintf("%s: %.0f bytes (SKILL.md with dependencies %.0f + required references %.0f)", n, base, bodies, common)
+      for (i=1; i<=scope_count; i++) {
+        scope=scopes[i]
+        if (extra[scope]>0) {
+          summary=summary sprintf(" | if %s: %.0f bytes (+%.0f references)", scope, base+extra[scope], extra[scope])
+          if (base+extra[scope]>peak) {
+            peak=base+extra[scope]
+            peak_scope=scope
+          }
+          extra[scope]=0
+        }
+      }
+      printf "%s\t%.0f\t%s\t%s\n", n, peak, peak_scope, summary
     }
   }
-' "$metrics_tmp" "$deps_tmp")"
-while IFS=$'\t' read -r root_skill transitive_bytes; do
-  [[ -n "$root_skill" ]] && warn "$root_skill loads approximately $transitive_bytes bytes including transitive dependencies (threshold: $TRANSITIVE_WARN_BYTES)"
+' "$metrics_tmp" "$deps_tmp" "$refs_tmp")"
+while IFS=$'\t' read -r root_skill peak peak_scope summary; do
+  [[ -n "$peak" ]] || continue
+  $SHOW_CONTEXT && echo "Activation estimate: $summary"
+  if (( peak > 10#$TRANSITIVE_WARN_BYTES )); then
+    if $SHOW_CONTEXT; then
+      condition=""
+      [[ "$peak_scope" == always ]] || condition=" if $peak_scope"
+      warn "$root_skill$condition: $peak bytes exceeds activation threshold $TRANSITIVE_WARN_BYTES"
+    else
+      warn "activation estimate exceeds threshold $TRANSITIVE_WARN_BYTES for $summary"
+    fi
+  fi
 done <<EOF
 $transitive_reports
 EOF
 
+discovery="names and paths $native_name_estimate characters, with descriptions $native_metadata_estimate characters"
+$SHOW_CONTEXT && echo "Native discovery estimate: $discovery"
 if (( native_metadata_estimate > NATIVE_METADATA_LIMIT )); then
-  warn "native skill metadata estimate is $native_metadata_estimate characters (configured review threshold: $NATIVE_METADATA_LIMIT; not a runtime limit)"
+  warn "native skill metadata estimate: $discovery (configured review threshold: $NATIVE_METADATA_LIMIT; not a runtime limit)"
 fi
 
 if [[ -f "$INDEX_FILE" ]]; then
   index_bytes="$(LC_ALL=C wc -c < "$INDEX_FILE" | tr -d '[:space:]')"
+  $SHOW_CONTEXT && echo "Fallback root index: $index_bytes bytes"
   if (( index_bytes > INDEX_WARN_BYTES )); then
     warn "_index.md is $index_bytes bytes (growth threshold: $INDEX_WARN_BYTES); keep fallback lookup targeted"
   fi

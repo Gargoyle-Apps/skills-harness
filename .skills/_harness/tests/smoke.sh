@@ -117,6 +117,14 @@ grep -q "declared native target '.agents/skills' is absent" "$missing_output" \
   || fail "missing native target has actionable diagnostic"
 pass "declared missing native target fails validation"
 
+if SKILLS_AUTO_LINK=1 SKILLS_CHECK_KIT_SURFACES=0 "$fixture/.skills/_harness/check.sh" --context >"$missing_output" 2>&1; then
+  fail "context reporting must not repair the missing target implicitly"
+fi
+[[ ! -e "$fixture/.agents/skills" ]] || fail "context report modified native links"
+grep -q "declared native target '.agents/skills' is absent" "$missing_output" \
+  || fail "context report must retain the missing target diagnostic"
+pass "context reporting ignores implicit link repair"
+
 linked_output="$test_root/linked.out"
 SKILLS_CHECK_KIT_SURFACES=0 "$fixture/.skills/_harness/check.sh" --link >"$linked_output" 2>&1
 [[ -L "$fixture/.agents/skills/example" ]] || fail "check --link creates declared target"
@@ -262,6 +270,7 @@ grep -Eq 'OK[[:space:]]+codex:skills:legacy/example' "$conflict_output" \
   || fail "Codex scanner checks the overridden legacy path"
 pass "Codex scanner honors the legacy path override"
 
+/bin/bash "$script_dir/activation.sh"
 /bin/bash "$script_dir/optional-frontmatter.sh"
 /bin/bash "$script_dir/indexes.sh"
 /bin/bash "$script_dir/migration-review.sh"

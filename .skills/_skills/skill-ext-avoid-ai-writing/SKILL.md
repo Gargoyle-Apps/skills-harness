@@ -6,7 +6,7 @@ triggers:
   - "apply the avoid-ai-writing rulebook"
   - "audit the structure of this essay"
 dependencies: []
-version: "1.1.0"
+version: "1.1.1"
 license: MIT
 compatibility: "English prose. Optional mechanical checks require Node.js; model-only review works without it."
 upstream:

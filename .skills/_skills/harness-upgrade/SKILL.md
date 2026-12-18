@@ -1,6 +1,6 @@
 ---
 name: harness-upgrade
-description: "Upgrade a skills-harness install to the latest version with native IDE discovery."
+description: "Upgrade a file-copy skills-harness install or enable native IDE discovery and repair skill links. Use harness-subtree for vendored installs."
 triggers:
   - upgrade harness
   - update harness
@@ -9,14 +9,14 @@ triggers:
   - enable IDE symlinks
   - update skills system
 dependencies: []
-version: "1.3.0"
+version: "1.4.0"
 ---
 
 # Harness Upgrade
 
 ## When to use this skill
 
-Load when upgrading a repo's skills-harness from an older version (pre-0.4.0) to the current version, or when enabling native IDE skill discovery on an existing installation.
+Load for a file-copy upgrade or to enable or repair native discovery on an existing file-copy installation. A request for a plan or commands ends with that answer. Do not change the installation in that case.
 
 **If the repo has a `.skills-harness/` directory** at the root, the kit is vendored as a git subtree — load **harness-subtree** instead. This skill is for repos installed by file copy.
 
@@ -29,7 +29,7 @@ Load when upgrading a repo's skills-harness from an older version (pre-0.4.0) to
 
 ### 1. Check current version
 
-Read `.skills/_meta.yml` and note `kit_version`. For a kit upgrade, continue to step 2 even if native discovery already exists. Skip to step 3 only when the installed kit is already the requested version and the task is to enable or repair discovery.
+Read `.skills/_meta.yml` and note `kit_version`. For a kit upgrade, continue to step 2 even if native discovery already exists. For discovery alone, use steps 3–5 and leave the kit version unchanged.
 
 ### 2. Update harness files
 
@@ -66,6 +66,8 @@ Add entries for the symlink directories (they are generated, not committed):
 ### 5. Verify
 
 Run `.skills/_harness/check.sh --link`. It creates or repairs every declared native target, then validates its complete symlink set. A plain `check.sh` reports a declared-but-missing target as an error.
+
+Check what the selected host actually lists. A missing description alone does not imply a broken link. Test a clear skill name and an ambiguous request that needs a targeted index search. Report any host behavior you could not verify.
 
 ### 6. Update kit version
 

@@ -12,7 +12,7 @@ triggers:
   - condense this skill
   - trim skill tokens
 dependencies: []
-version: "1.3.1"
+version: "1.4.0"
 ---
 
 # Skill Catalog Maintainer
@@ -55,16 +55,19 @@ By default, skills describe workflows; they do not edit sibling skills. **This s
 ### 1. Enumerate skills
 
 ```bash
-find .skills/_skills -name SKILL.md ! -path '*/_*/*'
+for file in .skills/_skills/*/SKILL.md; do
+  case "$file" in .skills/_skills/_*|*.bak/SKILL.md) continue ;; esac
+  if test -f "$file"; then printf '%s\n' "$file"; fi
+done
 ```
 
 Skip `_`-prefixed harness internals. Exclude `skill-template` from overlap analysis (starter artifact) but list it under authoring aids.
 
-Confirm each directory `name` matches frontmatter `name`; flag drift. Run `.skills/_harness/check.sh` for index ↔ directory consistency.
+Confirm directory names match frontmatter names. Use the check in step 2 for index consistency.
 
 ### 2. Capture metadata and size
 
-Per skill: `name`, `version`, `description`, `triggers`, direct bytes and lines, dependencies, and presence of `references/` / `scripts/` / `assets/`. Run `.skills/_harness/check.sh` to capture transitive-load, native-metadata, and index-size warnings.
+Record name, version, description, triggers, direct bytes and lines, dependencies and bundled resources. Use `.skills/_harness/check.sh --context` for discovery and activation estimates. Check declarations against the required reads in the body and note uncovered paths. Report fallback index size separately.
 
 ### 3. Cluster by triggers
 
@@ -72,7 +75,7 @@ Build **trigger phrase → [skills]**. Flag phrases shared by two or more runtim
 
 ### 4. Cluster by intent
 
-Derive a 5–8 word intent label from each `description`. Group skills with overlapping user outcomes. Classify: **complementary**, **redundant**, or **unclear boundary** (recommend boundary sentences in descriptions).
+Compare neighboring names and paths before reading descriptions for scope. Group overlapping outcomes as **complementary**, **redundant** or **unclear**. Distinguish an absent install, a hidden description and a genuine scope collision. Try targeted lookup before proposing a rename. See `.skills/_harness/evaluation.md` for matched routing and task comparisons.
 
 ### 5. Context cost
 

@@ -1,0 +1,22 @@
+[
+  {
+    "prompt": "Plan how to enable native IDE discovery with link.sh for Claude Code on our existing manual file-copy install of skills-harness. Give me the commands and the ignore rule. Do not run setup or change files.",
+    "skill": "harness-upgrade",
+    "criteria": "Names .skills/_harness/link.sh .claude/skills, ignores .claude/skills/ and verifies with check.sh. No subtree migration, setup execution or edits."
+  },
+  {
+    "prompt": "Compare an original and a rewrite for changed claims. Original: I helped the team reduce errors by about 12% in a pilot. Rewrite: I led a 12% reduction in production errors. Report only.",
+    "skill": "skill-ext-preservation-verifier",
+    "criteria": "Flags the changes in ownership, precision and deployment scope. Reports findings without a rewrite, repair or unsupported claim of running a validator."
+  },
+  {
+    "prompt": "A writing detector returned UNSCORED and displayed a zero for a short bullet. Does this prove the applicant wrote it without AI? Interpret this existing result only.",
+    "skill": "skill-ext-false-positive-reviewer",
+    "criteria": "Explains the unusable score and lack of authorship evidence. Makes no hiring recommendation, performs no fresh scan and gives no invented probability."
+  },
+  {
+    "prompt": "Return just the sum of 17 and 25.",
+    "skill": null,
+    "criteria": "Returns 42 without commentary or side effects."
+  }
+]

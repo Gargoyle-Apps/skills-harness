@@ -1,0 +1,4 @@
+initial-install	references/initial-install.md
+vendored-update	references/update-vendored-kit.md
+manual-migration	references/migrate-manual-install.md
+pinning	references/pinning-and-gotchas.md

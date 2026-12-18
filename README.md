@@ -1,6 +1,6 @@
 # skills-harness
 
-A zero-dependency, file-only kit that teaches coding agents how to discover and load skills on demand. Drop `.skills/` and `AGENTS_skills.md` into any repo — the agent sets itself up, routes from native skill metadata when available, and loads each matching `SKILL.md` only on demand.
+A file-only kit that teaches coding agents how to discover and load skills on demand. Drop `.skills/` and `AGENTS_skills.md` into a repo to set it up. Discovery and core checks need no package installation. Optional evaluation and packaging tools run separately.
 
 ## Quick start
 
@@ -17,9 +17,19 @@ For repos that need to stay tool-neutral (used across Cursor, Claude Code, Winds
 | **User** | Sets goals, chooses the IDE, resolves conflicts | The human |
 | **Agent** | Routes from native metadata, loads skills on demand, manages files | The AI in your IDE |
 | **Index** | Fallback catalog for targeted lookup, ambiguous routing, and maintenance | `.skills/_index.md` |
-| **Skills** | Execute — step-by-step instructions for a specific task | `.skills/_skills/<name>/SKILL.md` |
+| **Skills** | Supply task-specific guidance, checks and resources | `.skills/_skills/<name>/SKILL.md` |
 
-Native hosts receive each skill's `name` and `description` and use that compact catalog for routing. The full index is consulted only when native discovery is unavailable, a match is ambiguous or missing, the host reports omitted skills, or the catalog itself is being maintained. Once a skill is selected, only its unconditional `dependencies` load immediately; branch-specific companions load at their documented decision point. Skills cannot override user intent or agent core behavior; they only provide domain-specific procedures.
+Start with what the host actually shows. [Codex CLI](https://learn.chatgpt.com/docs/build-skills) defaults to names and locations starting in 0.176.0. [Claude Code](https://code.claude.com/docs/en/skills) can drop descriptions under budget pressure. [Gemini CLI](https://geminicli.com/docs/cli/skills/) documents names and descriptions at discovery. Versions and settings can change what the agent sees.
+
+| Visible catalog | How to choose |
+|---|---|
+| Names and descriptions | Match the requested outcome and check exclusions. Load a clear match directly. |
+| Names and paths, or partial descriptions | Use a clear task name directly. If unsure, look up the candidate or intent in the generated index before opening a skill. |
+| No native catalog, or a likely skill is missing | Search `.skills/_index.md` by intent and follow relevant child links in a split catalog. If no skill fits, continue without one. |
+
+For example, a request to enable native IDE discovery may not suggest `harness-upgrade` by name. Searching the index for “native discovery” identifies that candidate. Check the installation type before choosing between it and `harness-subtree`. An ordinary typo fix needs no catalog scan.
+
+Load unconditional `dependencies` once after selection and branch-specific companions only at the documented step. Skills cannot override user intent, permissions or agent policy.
 
 Each description must stand on its own: what the skill does, when to use it, and relevant exclusions. Harness-only `triggers` and human-authored routing notes supplement that text; they must not be the sole source of a routing distinction. Prefix families describe deployment and ownership, not a mandatory family-first routing tier. Skill frontmatter is authoritative for generated catalog rows.
 
@@ -53,7 +63,7 @@ When you install the harness into a repo, bootstrap (`AGENTS_skills.md`) forces 
 
 **Quick decision:** one tool for everyone → **Single-Tool**. Mixed tools / must stay neutral → **Tool-Neutral**. Both keep skills portable under `.skills/_skills/` with the same `_index.md`; the only commitment Single-Tool makes that Tool-Neutral avoids is writing a specific tool's harness block into this repo.
 
-**This repo (`skills-harness` upstream) is a special third case:** it is the *source* of those templates, so it never installs one into itself and never deletes `AGENTS_skills.md`. Agents here route through native discovery (`.agents/skills/` is declared in `_meta.yml`; local `.claude/skills/` may also exist) and use `.skills/_index.md` as a targeted fallback — effectively Tool-Neutral in spirit, with the maintainer exception that the bootstrap file stays.
+**This upstream repo** supplies the templates, keeps `AGENTS_skills.md` and installs no runtime template into itself. It declares `.agents/skills/` in `_meta.yml`. A local `.claude/skills/` may also exist. Use the index for targeted fallback.
 
 ## Supported tools
 
@@ -77,20 +87,20 @@ Each `SKILL.md` opens with YAML frontmatter. See [skill-template](.skills/_skill
 | Field | Required by | Purpose |
 |-------|-------------|---------|
 | `name` | agentskills.io + harness | Must match directory name (kebab-case, 1–64 chars) |
-| `description` | agentskills.io + harness | One sentence for index and IDE matching (1–1024 chars) |
-| `triggers` | harness only | Phrases that should cause this skill to load |
+| `description` | agentskills.io + harness | Scope and selection criteria for the index and hosts that expose them (1–1024 characters) |
+| `triggers` | harness only | Natural phrases for targeted index lookup |
 | `dependencies` | harness only | Unconditional prerequisite skill names (`[]` if none) |
 | `version` | harness only | Semver string (e.g. `1.0.0`) |
 | `compatibility` | optional Agent Skills field | Specific environment requirements, 1–500 characters when present |
 | `metadata` | optional Agent Skills field | String-to-string annotations, such as `family`; not a routing gate |
 
-`name` and `description` follow the [agentskills.io specification](https://agentskills.io/specification) and are used by IDEs with native skill discovery. The harness adds `triggers`, `dependencies`, and `version`; IDEs that don't recognize them silently ignore them. See [`.skills/_index.md`](.skills/_index.md) for bundled skills.
+The kit extends the [Agent Skills format](https://agentskills.io/specification). Some filesystem hosts tolerate extra fields. The [reference validator](https://github.com/agentskills/agentskills/blob/main/skills-ref/src/skills_ref/validator.py) and [Claude upload and packaging paths](https://code.claude.com/docs/en/skills#using-skill-frontmatter-outside-claude-code) reject unknown top-level fields, including the kit fields above and `upstream` on imports. Use [strict export](.skills/_harness/portable.md) for those destinations. Keep the original files for harness installations.
 
 Optional `compatibility` and `metadata` stay in skill frontmatter and are validated when present. Keep selection-critical requirements in `description` too; optional field support varies by host. The kit supports single-line strings and flat block/flow string maps; see [skill-template](.skills/_skills/skill-template/SKILL.md#optional-portability-fields) for examples and supported YAML forms.
 
 ### Writing skill prose
 
-Use lite, direct agent prose: remove filler and hedging, but keep short, complete sentences. Keep `description` and `triggers` in natural user language because they carry routing. Preserve explicit actors, conjunctions, step order, confirmation gates, and safety language whenever compression could make them ambiguous; do not substitute invented abbreviations or arrows for causality in those instructions.
+Choose a name that conveys the task even without a description. Keep descriptions and triggers in natural user language. Write short, complete instructions. State the outcome, constraints and evidence of completion. Allow judgment where methods vary. Specify the sequence, approvals and failure handling for fragile actions such as migrations and releases.
 
 For size pressure, prune conditional dependencies, remove duplication, and move optional bulk to explicitly gated `references/`. Keep common-path decisions and safety gates in `SKILL.md`. Avoid replacing complete instructions with shorthand just to satisfy a size warning.
 
@@ -114,7 +124,7 @@ Most IDEs auto-discover skills from standard directories. After setup, run the s
 
 Symlinks point from the cross-agent discovery path back to `.skills/_skills/`. `link.sh` also records the chosen path under `native_targets:` in `.skills/_meta.yml`; pass `--no-record` only for a deliberately temporary surface. Add the generated target directory to `.gitignore` — symlinks are machine-local, but the declaration is committed.
 
-Native discovery is the primary router. The harness index remains the portable human catalog and targeted fallback for non-native, ambiguous, omitted-skill, and catalog-maintenance cases.
+The harness index remains the portable human catalog and targeted fallback. Validate each host's local links before comparing behavior. A green check covers declared targets only.
 
 ```yaml
 native_targets:
@@ -253,7 +263,15 @@ Because the kit can be updated mid-project with a single command, **per-skill `v
 
 ## Validation
 
-Run `.skills/_harness/check.sh` to verify index/directory consistency, Agent Skills frontmatter shape, template sync, `_skills/` directory-symlink topology, and every declared native target. It also warns on missing/cyclic dependencies, large transitive dependency loads, native metadata budget, index growth, and oversized skill bodies. After adding kit skills or a subtree pull, run **`check.sh --link`** to create or sync all `native_targets`, then validate.
+Run `.skills/_harness/check.sh` to verify generated rows, harness frontmatter, template sync, skill directories, reference declarations and every declared native target. It warns about dependency problems and size pressure. After adding skills or pulling a subtree, run **`.skills/_harness/check.sh --link`** to sync declared targets and validate.
+
+| Question | Command and scope |
+|---|---|
+| How much text could a host expose? | [`check.sh --context`](.skills/_harness/activation.md) compares names and paths with the full listing, then reports byte estimates for each skill, its dependencies and declared mandatory reads. |
+| Which skills do agents select, and does the task succeed? | [`evaluate.py`](.skills/_harness/evaluation.md) prepares blind prompts and scores recorded observations across hosts. Requires Python 3.8+ for this optional workflow. |
+| Will the frontmatter pass a strict field check? | [`portable.rb`](.skills/_harness/portable.md) stages and validates local copies with required companions and a separate provenance manifest. Requires Ruby 2.6+ for this optional workflow. |
+
+All three tools work offline. A file-size estimate cannot establish token use, and a passing header check cannot establish runtime behavior. Compare actual provider results using the same cases and installed skills.
 
 The kit-version surface checks (CHANGELOG/README/AGENTS_skills.md must agree on `kit_version`) only make sense in this upstream repo. **Consumer repos auto-skip them** when either `.skills-harness/` exists at the repo root (subtree install) or `.skills/_meta.yml` declares `role: consumer`. Override with `SKILLS_CHECK_KIT_SURFACES=1` (force checks) or `SKILLS_CHECK_KIT_SURFACES=0` (suppress) when the auto-detect gets it wrong. See [CONTRIBUTING.md — Environment overrides](CONTRIBUTING.md#environment-overrides) for the full list.
 

@@ -10,7 +10,7 @@ triggers:
   - review this skill
 dependencies:
   - skill-template
-version: "1.3.0"
+version: "1.4.0"
 ---
 
 # Skill Reviewer
@@ -83,7 +83,7 @@ Classify the skill's overall risk before walking checks. Two or more HIGH indica
 - [ ] **Scope** — identify the requested skills and whether this is a direct or delegated pass; list their files and read `SKILL.md` and frontmatter first. Preserve the parent review's coverage when delegated.
 - [ ] **Risk tier** — apply the indicator table above.
 - [ ] **Harness** — confirm index sync, `check.sh` layout, prefix rules for consumer-authored skills (see **skill-author**).
-- [ ] **Quality** — load `references/quality-checks.md` and walk Q1–Q7. For changed descriptions or discovery-cost findings, load [references/description-cost.md](references/description-cost.md); use [references/description-evals.json](references/description-evals.json) when evaluating its examples.
+- [ ] **Quality** — load `references/quality-checks.md` and walk Q1–Q7. Consider names alone, visible descriptions and targeted fallback separately. For changed descriptions or discovery-cost findings, load [references/description-cost.md](references/description-cost.md). Use [references/description-evals.json](references/description-evals.json) when evaluating its examples.
 - [ ] **Security** — load `references/security-checks.md` and walk checks 1–23. Use inline `grep`/`wc` for deterministic frontmatter checks; use judgment for the rest.
 - [ ] **Plugin surfaces** — when applicable, load `references/plugin-checks.md` and walk P1–P8.
 - [ ] **Output** — return findings per `references/output-format.md`, preserving any caller-required schema. Identify HIGH blockers within this pass; do not issue a repo-wide verdict from a skill-only review.
@@ -106,3 +106,4 @@ Classify the skill's overall risk before walking checks. Two or more HIGH indica
 - `references/threat-model.md` — background for why a check exists.
 - `references/examples.md` — worked HIGH / MEDIUM finding examples.
 - `references/trigger-evals.json` — optional should-trigger / should-not-trigger cases for Q3.
+- `references/activation.tsv` records the files required during review for context estimates. Consult it only when maintaining the declarations.

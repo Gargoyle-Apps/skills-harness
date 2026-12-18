@@ -8,7 +8,7 @@ No configuration is required. `.skills/_index.md` contains one `| name | descrip
 
 ## Optional split layout
 
-Use this only when a targeted fallback lookup benefits from smaller child indexes. Native description-first discovery stays unchanged; splitting does not reduce aggregate native description cost.
+Use this only when a targeted fallback lookup benefits from smaller child indexes. Splitting leaves the native listing unchanged, whether it contains names and paths alone or also includes descriptions.
 
 ```yaml
 prefixes:

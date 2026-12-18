@@ -12,7 +12,7 @@ triggers:
   - migrate manual install to subtree
   - convert harness install to subtree
 dependencies: []
-version: "1.7.0"
+version: "1.7.1"
 ---
 
 # Harness Subtree
