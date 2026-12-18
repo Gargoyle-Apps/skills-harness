@@ -4,10 +4,12 @@
   "evaluation_status": "Fixtures for manual assessment or a future host routing run; no automated routing result claimed.",
   "should_trigger": [
     "Remove AI-isms from draft.md in place.",
-    "Clean up the prose in post.md directly."
+    "Clean up the prose in post.md directly.",
+    "Fix AI wording in bio.md in place and include an edit receipt."
   ],
   "should_not_trigger": [
     "Read draft.md and suggest improvements without editing.",
-    "Rewrite my Python configuration file."
+    "Rewrite my Python configuration file.",
+    "Read bio.md and return a revised paragraph in chat."
   ]
 }

@@ -222,54 +222,23 @@ fi
 pass "Cursor template uses one shared always-on surface"
 
 codex_home="$test_root/codex-home"
-mkdir -p "$codex_home"
-codex_output="$test_root/codex.out"
-(
-  cd "$repo_root"
-  HOME="$codex_home" .skills/_skills/caveman/scripts/deploy.sh codex --dry-run
-) >"$codex_output" 2>&1
-grep -Fq "$codex_home/.agents/skills" "$codex_output" \
-  || fail "Codex deploy uses current user-skill path"
-if grep -Fq "$codex_home/.codex/skills" "$codex_output"; then
-  fail "Codex deploy avoids legacy user-skill path"
-fi
-pass "Codex deploy uses HOME/.agents/skills"
+conflict_output="$test_root/conflict.out"
+scan_codex_skills() {
+  HOME="$codex_home" SKILLS_DIR="$fixture/.skills/_skills" \
+    CURSOR_SKILLS_DIR= CLAUDE_SKILLS_DIR= CODEX_SKILLS_DIR= \
+    CODEX_LEGACY_SKILLS_DIR="${1:-}" \
+    CURSOR_COMMANDS_DIR= CLAUDE_COMMANDS_DIR= CODEX_PROMPTS_DIR= \
+    "$repo_root/.skills/_harness/skill-conflicts.sh" >"$conflict_output" 2>&1
+}
 
-legacy_dir="$test_root/codex-legacy-override"
-default_legacy_dir="$codex_home/.codex/skills"
-mkdir -p "$legacy_dir" "$default_legacy_dir" \
-  "$test_root/empty-cursor" "$test_root/empty-claude" \
-  "$test_root/empty-codex" "$test_root/empty-commands" "$test_root/empty-prompts"
-for name in caveman caveman-commit caveman-review; do
-  ln -s "$repo_root/.skills/_skills/$name" "$legacy_dir/$name"
-  ln -s "$repo_root/.skills/_skills/$name" "$default_legacy_dir/$name"
-done
-HOME="$codex_home" CODEX_LEGACY_SKILLS_DIR="$legacy_dir" \
-  "$repo_root/.skills/_skills/caveman/scripts/deploy.sh" codex --uninstall \
-  >"$test_root/codex-uninstall.out" 2>&1
-for name in caveman caveman-commit caveman-review; do
-  [[ ! -e "$legacy_dir/$name" && ! -L "$legacy_dir/$name" ]] \
-    || fail "Codex uninstall removes legacy managed $name"
-  [[ -L "$default_legacy_dir/$name" ]] \
-    || fail "Codex legacy override leaves default path untouched"
-done
-pass "Codex uninstall honors legacy path override"
+mkdir -p "$codex_home/.agents/skills"
+ln -s "$fixture/.skills/_skills/example" "$codex_home/.agents/skills/example"
+scan_codex_skills || fail "managed Codex symlink is conflict-free"
+grep -Eq 'OK[[:space:]]+codex:skills/example' "$conflict_output" \
+  || fail "Codex scanner recognizes the managed link in the current path"
+pass "Codex scanner recognizes managed links in HOME/.agents/skills"
 
-HOME="$codex_home" \
-  "$repo_root/.skills/_skills/caveman/scripts/deploy.sh" codex --uninstall \
-  >"$test_root/codex-default-uninstall.out" 2>&1
-for name in caveman caveman-commit caveman-review; do
-  [[ ! -e "$default_legacy_dir/$name" && ! -L "$default_legacy_dir/$name" ]] \
-    || fail "Codex uninstall removes default legacy managed $name"
-done
-pass "Codex uninstall removes default legacy managed trio"
-
-HOME="$codex_home" CURSOR_SKILLS_DIR="$test_root/empty-cursor" \
-  "$repo_root/.skills/_skills/caveman/scripts/deploy.sh" cursor --uninstall \
-  >"$test_root/cursor-uninstall.out" 2>&1 \
-  || fail "non-Codex uninstall remains nounset-safe"
-pass "non-Codex uninstall remains nounset-safe"
-
+legacy_dir="$codex_home/.codex/skills"
 mkdir -p "$legacy_dir/example"
 cat > "$legacy_dir/example/SKILL.md" <<'EOF'
 ---
@@ -277,24 +246,22 @@ name: example
 description: "Divergent legacy fixture."
 ---
 EOF
-
-conflict_output="$test_root/conflict.out"
-if SKILLS_DIR="$fixture/.skills/_skills" \
-  CURSOR_SKILLS_DIR="$test_root/empty-cursor" \
-  CLAUDE_SKILLS_DIR="$test_root/empty-claude" \
-  CODEX_SKILLS_DIR="$test_root/empty-codex" \
-  CODEX_LEGACY_SKILLS_DIR="$legacy_dir" \
-  CURSOR_COMMANDS_DIR="$test_root/empty-commands" \
-  CLAUDE_COMMANDS_DIR="$test_root/empty-commands" \
-  CODEX_PROMPTS_DIR="$test_root/empty-prompts" \
-  "$repo_root/.skills/_harness/skill-conflicts.sh" >"$conflict_output" 2>&1; then
+if scan_codex_skills; then
   fail "legacy Codex conflicts remain visible during migration"
 fi
-grep -q 'codex:skills:legacy/example' "$conflict_output" \
+grep -Fq 'CONFLICT: codex:skills:legacy/example' "$conflict_output" \
   || fail "legacy Codex conflict identifies legacy surface"
 pass "legacy Codex conflicts remain visible during migration"
 
-/bin/bash "$script_dir/deploy-uninstall.sh"
+legacy_override="$test_root/legacy-override"
+mkdir -p "$legacy_override"
+ln -s "$fixture/.skills/_skills/example" "$legacy_override/example"
+scan_codex_skills "$legacy_override" \
+  || fail "Codex legacy override excludes the default path"
+grep -Eq 'OK[[:space:]]+codex:skills:legacy/example' "$conflict_output" \
+  || fail "Codex scanner checks the overridden legacy path"
+pass "Codex scanner honors the legacy path override"
+
 /bin/bash "$script_dir/optional-frontmatter.sh"
 /bin/bash "$script_dir/indexes.sh"
 /bin/bash "$script_dir/migration-review.sh"

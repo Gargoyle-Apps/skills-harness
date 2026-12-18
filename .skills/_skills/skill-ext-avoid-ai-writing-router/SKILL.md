@@ -5,16 +5,16 @@ triggers:
   - "scan rewrite and verify this draft"
   - "help me choose an AI-writing cleanup mode"
 dependencies: ["skill-ext-avoid-ai-writing"]
-version: "1.0.0"
+version: "1.1.0"
 license: MIT
 compatibility: "English prose. Optional mechanical checks require Node.js; model-only review works without it."
 upstream:
   repo: https://github.com/conorbronsdon/avoid-ai-writing
   path: skills/avoid-ai-writing-router
   ref: main
-  imported-commit: 209815cdeb4af942616daec89a5e0a706c804e3a
-  imported: 2026-10-25
-  version: "3.38.0"
+  imported-commit: e9a4c02c021c4e0246de1865e4864e4448d093e4
+  imported: 2026-12-18
+  version: "3.42.0"
 ---
 # Avoid AI Writing Router
 
@@ -40,7 +40,7 @@ The envelope should carry only observed or user-provided facts such as:
 
 - intent and source kind
 - requested editing scope and explicit factual corrections
-- canonical context profile and detector context mode
+- canonical context profile, detector context mode, source mode and optional destination
 - requested voice or supplied style sample
 - protected semantic constraints
 - whether detector, mutation, or verifier execution actually ran
@@ -53,12 +53,15 @@ Never mark an execution field as `executed` without host evidence.
 
 ## Primary routing
 
-1. Scan, detect, audit, score, or flag-only requests go to `skill-ext-ai-writing-detector`.
-2. Returned-text rewrite, humanize, clean-up, or remove-AI-isms requests go to `skill-ext-voice-preserving-rewriter`.
-3. A named file plus an explicit request to change that file goes to `skill-ext-file-edit-in-place`.
-4. Original plus rewrite, before/after comparison, or preservation validation goes to `skill-ext-preservation-verifier`.
-5. Claims about proving AI use, cheating, fraud, dishonesty, hiring suitability, or similar consequential conclusions go to `skill-ext-false-positive-reviewer`.
-6. Explicit invocation of the original Skill may remain in `skill-ext-avoid-ai-writing` unless the request clearly needs a specialized stage.
+Check an explicit `--mode` first. Route each requested stage by intent. Apply the tie breakers in `references/routing-matrix.md` when wording overlaps. A file path alone never grants permission to edit.
+
+1. A structure, skeleton, or outline audit, or `--mode structure`, goes to `skill-ext-avoid-ai-writing`, which owns structure mode. A profile or genre skip returned by that mode completes the route.
+2. Other scan, detect, audit, score, or flag-only requests go to `skill-ext-ai-writing-detector`.
+3. Returned-text rewrite, humanize, clean-up, or remove-AI-isms requests go to `skill-ext-voice-preserving-rewriter`.
+4. A named file plus an explicit request to change that file goes to `skill-ext-file-edit-in-place`.
+5. Original plus rewrite, before/after comparison, or preservation validation goes to `skill-ext-preservation-verifier`.
+6. Claims about proving AI use, cheating, fraud, dishonesty, hiring suitability, or similar consequential conclusions go to `skill-ext-false-positive-reviewer`.
+7. Explicit invocation of the original Skill may remain in `skill-ext-avoid-ai-writing` unless the request clearly needs a specialized stage.
 
 ## Multi-stage sequencing
 
@@ -67,7 +70,7 @@ For requests such as "scan this, rewrite it, and make sure nothing important cha
 1. `skill-ext-ai-writing-detector` collects signals when deterministic execution is available, otherwise it performs a model-only audit under the canonical rulebook.
 2. `skill-ext-voice-preserving-rewriter` rewrites returned text, or `skill-ext-file-edit-in-place` mutates an explicitly named file.
 3. The mutation owner performs any justified corrective edit within the shared editing-pass budget, then `skill-ext-preservation-verifier` checks before/after material.
-4. A verifier `FAIL` returns to the correct repair owner once only if the shared budget has room; that repair consumes the next editing pass.
+4. After an authorized change, a verifier `FAIL` may return to the same owner and target once if the shared budget has room. Standalone comparisons stop at the report. If authorized, that repair consumes the next editing pass.
 5. Verification runs once more after repair when possible.
 6. Residual detection runs only when the user requested convergence or a residual audit. The check is read-only; a resulting edit still needs room in the shared budget.
 7. Stop when no justified in-scope edit remains or after the canonical pass cap. Do not cycle indefinitely.

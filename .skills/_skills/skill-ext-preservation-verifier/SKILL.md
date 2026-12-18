@@ -5,16 +5,16 @@ triggers:
   - "verify this rewrite preserved the original"
   - "compare before and after for lost content"
 dependencies: ["skill-ext-avoid-ai-writing"]
-version: "1.0.0"
+version: "1.1.0"
 license: MIT
 compatibility: "English prose. Optional mechanical checks require Node.js; model-only review works without it."
 upstream:
   repo: https://github.com/conorbronsdon/avoid-ai-writing
   path: skills/preservation-verifier
   ref: main
-  imported-commit: 209815cdeb4af942616daec89a5e0a706c804e3a
-  imported: 2026-10-25
-  version: "3.38.0"
+  imported-commit: e9a4c02c021c4e0246de1865e4864e4448d093e4
+  imported: 2026-12-18
+  version: "3.42.0"
 ---
 # Preservation Verifier
 
@@ -49,6 +49,8 @@ A `FAIL` is a blocking workflow result. The rewrite/edit stage is not complete m
 
 ### Outgoing
 
+Standalone comparisons end with findings, including on `FAIL`. Never initiate a rewrite or file change from a standalone comparison. A repair requires a prior authorized change by the matching owner to this same target in the current workflow and `0 < pass.index < pass.max`.
+
 - `REPAIR` to `skill-ext-voice-preserving-rewriter` when returned text failed preservation and the shared editing budget has room.
 - `REPAIR` to `skill-ext-file-edit-in-place` when a named file failed preservation and the shared editing budget has room.
 - `RECHECK` to `skill-ext-ai-writing-detector` only when convergence or a residual audit was part of the user's request.
@@ -72,12 +74,18 @@ The bundled `scripts/validate.js` is an exact copy of the source repository's pr
 node scripts/validate.js --residual-policy warn before.md after.md
 ```
 
-For programmatic use:
+The CLI uses general/plain detector defaults. When the workflow specifies other detector settings, pass them to both scans through the validator API. Use the actual settings from the handoff in place of these example values:
 
 ```js
 const { validate } = require("./scripts/validate.js");
-const result = validate(original, rewritten, { residualPolicy: "warn" });
+const engine = require("./scripts/patterns.js");
+const modes = { contextMode: "technical", sourceMode: "rendered-markdown" };
+// Include modes.destination only when the original scan used it.
+const detector = { analyzeText: text => engine.analyzeText(text, modes) };
+const result = validate(original, rewritten, { residualPolicy: "warn", detector });
 ```
+
+If matching settings cannot run, label that residual check incomplete. Do not present a default-mode score as a matching recheck.
 
 Use the explicit `warn` residual policy for editorial verification. The validator exposes mechanical `preservation` results separately from `quality` diagnostics while retaining top-level errors, warnings, and stats. Residual growth stays visible as a warning; it is not proof of content damage and does not by itself authorize a repair. A skipped, unavailable, or unscored quality check is not a clean residual audit. It does not decide whether a semantic change was grounded in an explicit user correction or whether the user specifically authorized editing a normally protected span. Never claim it ran unless the current host executed it.
 
@@ -99,16 +107,16 @@ No blocking mechanical preservation error was found and no warning or semantic c
 
 ### REVIEW
 
-Warnings or semantic changes need judgment but are not automatically blocking. Review `number-added`, `number-missing`, and `residual-grew` against the source and context; number spelling changes can be legitimate. Report unavailable or unscored residual analysis as incomplete when that audit was required. This includes a literal validator difference that corresponds to a specifically requested edit of normally protected content: review it against that scope and its remaining data and attribution constraints instead of automatically repairing it back to the original. Explain the exact uncertainty.
+Warnings or semantic changes need judgment but are not automatically blocking. Review every warning, including possible changes to roles, units, figures, negation, conditions or uncertainty. A mechanical success can still conceal an unsupported change. Compare actor, action, recipient and scope in both directions even when there are no warnings. Report unavailable or unscored residual analysis as incomplete when that audit was required. This includes a literal validator difference that corresponds to a specifically requested edit of normally protected content: review it against that scope and its remaining data and attribution constraints instead of automatically repairing it back to the original. Explain the exact uncertainty.
 
 ### FAIL
 
-Protected content changed or disappeared. Identify the correct repair owner from source kind:
+Protected content changed or disappeared. Report the failure. Only for an authorized prior change that meets the repair conditions above, identify its owner:
 
 - returned text -> `skill-ext-voice-preserving-rewriter`
 - named file -> `skill-ext-file-edit-in-place`
 
-Pass only the blocking repair scope and existing envelope. Do not ask the repair owner to redo clean parts. If `pass.index` has reached `pass.max`, report the unresolved failure instead of requesting another mutation.
+For an eligible repair, pass only the blocking repair scope and existing envelope. Do not ask the repair owner to redo clean parts. If `pass.index` has reached `pass.max`, report the unresolved failure instead of requesting another mutation.
 
 ## Repair-loop limit
 

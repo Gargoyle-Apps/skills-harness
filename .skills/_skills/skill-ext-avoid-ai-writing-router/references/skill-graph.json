@@ -12,15 +12,17 @@
   "nodes": {
     "skill-ext-avoid-ai-writing": {
       "role": "canonical_rulebook",
-      "implicit": false,
+      "implicit": true,
       "terminal": true,
       "owns": [
         "editorial_rules",
         "pattern_tiers",
         "voice_profiles",
         "protected_content",
-        "pass_limits"
-      ]
+        "pass_limits",
+        "structure_audit"
+      ],
+      "implicit_when": "structure_audit"
     },
     "skill-ext-avoid-ai-writing-router": {
       "role": "orchestrator",
@@ -92,6 +94,12 @@
     {
       "type": "ROUTE",
       "from": "skill-ext-avoid-ai-writing-router",
+      "to": "skill-ext-avoid-ai-writing",
+      "when": "structure_audit"
+    },
+    {
+      "type": "ROUTE",
+      "from": "skill-ext-avoid-ai-writing-router",
       "to": "skill-ext-ai-writing-detector",
       "when": "detect_or_audit_only"
     },
@@ -141,7 +149,7 @@
       "type": "VERIFY",
       "from": "skill-ext-voice-preserving-rewriter",
       "to": "skill-ext-preservation-verifier",
-      "when": "original_and_rewrite_available"
+      "when": "verification_needed_and_original_and_rewrite_available"
     },
     {
       "type": "VERIFY",
@@ -153,14 +161,14 @@
       "type": "REPAIR",
       "from": "skill-ext-preservation-verifier",
       "to": "skill-ext-voice-preserving-rewriter",
-      "when": "returned_text_failed_preservation_and_shared_editing_budget_remains",
+      "when": "prior_authorized_returned_text_failed_preservation_and_shared_editing_budget_remains",
       "max_reentries": 1
     },
     {
       "type": "REPAIR",
       "from": "skill-ext-preservation-verifier",
       "to": "skill-ext-file-edit-in-place",
-      "when": "named_file_failed_preservation_and_shared_editing_budget_remains",
+      "when": "prior_authorized_named_file_failed_preservation_and_shared_editing_budget_remains",
       "max_reentries": 1
     },
     {

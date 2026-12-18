@@ -5,16 +5,16 @@ triggers:
   - "review these AI-writing false positives"
   - "does this detector score prove AI authorship"
 dependencies: ["skill-ext-avoid-ai-writing"]
-version: "1.0.0"
+version: "1.1.0"
 license: MIT
 compatibility: "English prose. Optional mechanical checks require Node.js; model-only review works without it."
 upstream:
   repo: https://github.com/conorbronsdon/avoid-ai-writing
   path: skills/false-positive-reviewer
   ref: main
-  imported-commit: 209815cdeb4af942616daec89a5e0a706c804e3a
-  imported: 2026-10-25
-  version: "3.38.0"
+  imported-commit: e9a4c02c021c4e0246de1865e4864e4448d093e4
+  imported: 2026-12-18
+  version: "3.42.0"
 ---
 # False-Positive Reviewer
 
@@ -54,7 +54,7 @@ Update the handoff envelope only with interpretation-relevant state:
 - list additional evidence that would materially reduce uncertainty,
 - set a router-return reason if the user requests fresh signal collection or changes intent.
 
-Do not rewrite detector scores, invent confidence values, or convert uncertainty into a probability of authorship.
+An `UNSCORED` result carries no usable score. Never interpret its placeholder zero as evidence of clean writing. Do not rewrite detector scores, invent confidence values, or convert uncertainty into a probability of authorship.
 
 ### Terminal behavior
 

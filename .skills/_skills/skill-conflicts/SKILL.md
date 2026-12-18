@@ -9,14 +9,14 @@ triggers:
   - check skill conflicts
   - does my config conflict with repo skills
 dependencies: []
-version: "1.2.1"
+version: "1.2.2"
 ---
 
 # Skill Conflicts
 
 ## When to use this skill
 
-Load when the user asks whether a skill managed by **this repo** (`.skills/_skills/<name>/`) collides with something in their **IDE user config** — for example after deploying **caveman** to user-level config, after adding a repo skill whose name might already exist at the user level, or when a `/name` invocation behaves unexpectedly.
+Load when the user asks whether a skill managed by **this repo** (`.skills/_skills/<name>/`) collides with something in their **IDE user config**. Check for collisions when a new repo skill shares a name with a user skill or when a `/name` invocation behaves unexpectedly.
 
 ## What counts as a conflict
 
@@ -26,7 +26,7 @@ Skills in this repo are discovered alongside user-level config: skills in `~/.cu
 
 | Situation | Verdict |
 |---|---|
-| User-config entry is a symlink resolving **into this repo** | **OK** — same skill, deployed from here (e.g. via the **caveman** deploy helper) |
+| User-config entry is a symlink to the same repo skill directory | **OK**. Both locations use the same skill. |
 | User-config entry is an independent copy with an **identical** `SKILL.md` | **WARN** — drift risk; prefer a symlink so edits stay in sync |
 | User-config entry has a **different** `SKILL.md` (or none) | **CONFLICT** — ambiguous which definition wins; it shadows the repo skill |
 | A `~/.<tool>/commands/<name>.md` exists for a repo skill name | **CONFLICT** — the command and the skill share the same `/name` in the slash menu |
@@ -44,7 +44,7 @@ Skills in this repo are discovered alongside user-level config: skills in `~/.cu
 2. Report the findings to the user grouped by verdict (CONFLICT first, then WARN, then OK counts). Do not auto-delete anything in the user's config.
 
 3. Resolve, in order of preference:
-   - **Managed intent** (they want this repo's version everywhere): replace the divergent user-config entry with a symlink into the repo — for the caveman trio, use the deploy helper documented in **caveman** (see that skill's Notes); otherwise `ln -s` the repo skill dir into the config location.
+   - For a **managed skill**, suggest backing up the divergent entry outside the discovery path and using `ln -s` to link the repo skill directory into the config location.
    - **Independent intent** (the user-config skill is deliberately different): rename one of them so the names no longer collide (apply the prefix convention from **skill-author** to the repo-side name if it is consumer-authored).
    - **Command vs skill**: rename the command file or the skill so they no longer share `/name`.
 

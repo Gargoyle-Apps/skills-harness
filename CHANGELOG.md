@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Refreshed all seven Avoid AI Writing imports to local v1.1.0 from upstream main (`e9a4c02c021c`, source version 3.42.0). Added read-only structure review, optional voice samples and edit receipts, and more checks for changed claims. Standalone comparisons stop with findings and residual checks retain the selected detector settings.
+
+### Removed
+
+- Retired `caveman`, `caveman-commit`, `caveman-review`, and their deployment helper. After a subtree pull, follow the `harness-subtree` reconciliation steps to remove old kit links and catalog entries. Anyone who installed the trio separately should check for old user-level links, copies, or rules.
+
 ## [2.0.0] - 2026-10-25
 
 ### Added

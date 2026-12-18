@@ -35,7 +35,7 @@ Repos with a visual design system can add [DESIGN.md](https://github.com/google-
 
 Point `AGENTS.md` at `DESIGN.md` for UI work; keep design tokens in `DESIGN.md` YAML front matter, not in `AGENTS.md` or skill files. Validate with `npx -y -p @google/design.md designmd lint DESIGN.md`.
 
-Load **skill-reviewer** for a direct review of specific skills or a bounded skill-specific pass within authoring or repository review. General code/PR reviews, including `/review` and `/codereview`, retain the host's full scope and output format; skill findings feed into that review. **caveman-review** supplies terse wording only when requested. **skill-author** covers creating skills; **skill-catalog-maintainer** audits the catalog; **skill-import** / **skill-export** handle cross-repo vendoring.
+Load **skill-reviewer** for a direct review of specific skills or a bounded skill-specific pass within authoring or repository review. General code/PR reviews, including `/review` and `/codereview`, retain the host's full scope and output format. Skill findings feed into that review. **skill-author** covers creating skills. **skill-catalog-maintainer** audits the catalog. **skill-import** and **skill-export** handle cross-repo vendoring.
 
 ## Install shapes: Single-Tool vs Tool-Neutral
 
@@ -92,7 +92,7 @@ Optional `compatibility` and `metadata` stay in skill frontmatter and are valida
 
 Use lite, direct agent prose: remove filler and hedging, but keep short, complete sentences. Keep `description` and `triggers` in natural user language because they carry routing. Preserve explicit actors, conjunctions, step order, confirmation gates, and safety language whenever compression could make them ambiguous; do not substitute invented abbreviations or arrows for causality in those instructions.
 
-For size pressure, prune conditional dependencies, remove duplication, and move optional bulk to explicitly gated `references/`. Keep common-path decisions and safety gates in `SKILL.md`. Never bulk-rewrite a catalog into ultra-caveman prose merely to satisfy a size warning.
+For size pressure, prune conditional dependencies, remove duplication, and move optional bulk to explicitly gated `references/`. Keep common-path decisions and safety gates in `SKILL.md`. Avoid replacing complete instructions with shorthand just to satisfy a size warning.
 
 ### Generated catalog layouts
 
@@ -151,8 +151,8 @@ upstream:
   repo: https://github.com/conorbronsdon/avoid-ai-writing
   path: skills/avoid-ai-writing
   ref: main
-  imported-commit: 209815cdeb4af942616daec89a5e0a706c804e3a
-  imported: 2026-10-25
+  imported-commit: e9a4c02c021c4e0246de1865e4864e4448d093e4
+  imported: 2026-12-18
 ```
 
 This is a reference for manual refreshes, not a submodule, lockfile, or automatic updater. A linked `references/upstream.md` records the source version, license, and local adaptations. Use **skill-import** to compare and refresh a copy while preserving those adaptations. Existing skills do not need to be renamed retroactively.
@@ -161,7 +161,7 @@ The initial external set comes from [Avoid AI Writing](https://github.com/conorb
 
 | Skill | Use |
 |-------|-----|
-| `skill-ext-avoid-ai-writing` | Core editorial rules and explicit full-workflow invocation |
+| `skill-ext-avoid-ai-writing` | Core editorial rules, explicit invocation and read-only structure audits |
 | `skill-ext-avoid-ai-writing-router` | Coordinate a request with multiple writing stages |
 | `skill-ext-ai-writing-detector` | Scan and flag patterns without rewriting |
 | `skill-ext-voice-preserving-rewriter` | Return revised text while preserving voice and meaning |
@@ -170,6 +170,8 @@ The initial external set comes from [Avoid AI Writing](https://github.com/conorb
 | `skill-ext-false-positive-reviewer` | Interpret flags and their limits |
 
 These skills work with model-only review; their optional mechanical checks require Node.js. The imported detector runs locally without package installation or network calls. The canonical rulebook and pattern catalog are shared through declared skill dependencies; specialized stages load only as needed.
+
+Choose the narrowest stage for the request. A standalone comparison reports differences without initiating repairs. Short passages can be unscored. Review changes to claims, dates, roles and quantities against the supplied evidence even when mechanical checks pass. Keep project-specific drafting rules in the consumer repo.
 
 ## Updating the kit
 

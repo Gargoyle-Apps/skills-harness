@@ -8,7 +8,7 @@ triggers:
   - skill layout
   - refactor to skill
 dependencies: []
-version: "1.5.0"
+version: "1.5.1"
 ---
 
 # Skill Template
@@ -35,7 +35,7 @@ Every skill is a directory. `SKILL.md` is required; optional subfolders follow t
 
 **Progressive disclosure:** keep `SKILL.md` focused. Move long reference material to `references/`, deterministic steps to `scripts/`, and static files to `assets/`. Reference them from `SKILL.md` with relative paths (e.g. `scripts/<name>.sh`, `references/<name>.md`). The agent (and native IDE discovery) loads these only when the task needs them — not at trigger time.
 
-**Writing style:** use lite, direct agent prose with short, complete sentences. Keep `description` and `triggers` in natural user language for routing. Keep full grammar when actor, order, confirmation, causality, or safety could become ambiguous; do not use ultra-caveman shorthand as the body or reference style.
+**Writing style:** use lite, direct agent prose with short, complete sentences in the body and references. Keep `description` and `triggers` in natural user language for routing. Keep full grammar when actor, order, confirmation, causality, or safety could become ambiguous.
 
 Do **not** place scripts or extra markdown loose at the skill root; `check.sh` warns on that layout.
 

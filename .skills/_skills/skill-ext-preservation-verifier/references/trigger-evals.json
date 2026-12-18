@@ -4,10 +4,12 @@
   "evaluation_status": "Fixtures for manual assessment or a future host routing run; no automated routing result claimed.",
   "should_trigger": [
     "Compare this original and rewrite for lost content.",
-    "Verify that this rewrite preserved the quotes and links."
+    "Verify that this rewrite preserved the quotes and links.",
+    "Compare original.md and edited.md for changed claims. Report only."
   ],
   "should_not_trigger": [
     "Rewrite this draft for me.",
-    "Compare two database schemas."
+    "Compare two database schemas.",
+    "Rewrite my biography without changing its meaning."
   ]
 }

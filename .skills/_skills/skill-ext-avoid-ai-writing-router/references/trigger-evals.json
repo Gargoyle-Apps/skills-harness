@@ -4,10 +4,12 @@
   "evaluation_status": "Fixtures for manual assessment or a future host routing run; no automated routing result claimed.",
   "should_trigger": [
     "Scan this draft, rewrite it, then verify nothing important changed.",
-    "Help me choose an AI-writing cleanup mode."
+    "Help me choose an AI-writing cleanup mode.",
+    "Scan this post and then edit the named file in place."
   ],
   "should_not_trigger": [
     "Only flag AI-writing patterns; do not rewrite.",
-    "Fix the router in my web app."
+    "Fix the router in my web app.",
+    "Just audit the skeleton of this post."
   ]
 }

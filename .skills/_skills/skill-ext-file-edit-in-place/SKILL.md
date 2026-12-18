@@ -5,16 +5,16 @@ triggers:
   - "remove AI-isms from this file in place"
   - "clean up draft.md directly"
 dependencies: ["skill-ext-avoid-ai-writing"]
-version: "1.0.0"
+version: "1.1.0"
 license: MIT
 compatibility: "English prose. Optional mechanical checks require Node.js; model-only review works without it."
 upstream:
   repo: https://github.com/conorbronsdon/avoid-ai-writing
   path: skills/file-edit-in-place
   ref: main
-  imported-commit: 209815cdeb4af942616daec89a5e0a706c804e3a
-  imported: 2026-10-25
-  version: "3.38.0"
+  imported-commit: e9a4c02c021c4e0246de1865e4864e4448d093e4
+  imported: 2026-12-18
+  version: "3.42.0"
 ---
 # File Edit In Place
 
@@ -102,7 +102,7 @@ Treat cultural, geographic, age, disability, attire, skin-tone/lighting, physica
 
 ## Repair path
 
-When entered from `skill-ext-preservation-verifier` after a `FAIL`:
+Accept a `FAIL` repair only for this stage's prior authorized change to the same target in this workflow. A standalone comparison stops with findings. For an eligible repair:
 
 1. Check the shared editing-pass state. If `pass.index` has reached `pass.max`, do not repair; report the unresolved failure.
 2. Use the verifier's blocking errors as the repair scope.
@@ -117,6 +117,8 @@ When entered from `skill-ext-preservation-verifier` after a `FAIL`:
 Stop when no justified in-scope edit remains, the requested pass limit is reached, or a verification failure cannot be repaired within that limit. Do not mutate additional files or expand scope without user authorization.
 
 ## Output
+
+Apply the canonical checks for this mode. Reuse a scan only when the input and settings match. Use the final diff for a change summary or requested receipt. Honor explicit output constraints and keep voice samples private.
 
 Report the file actually changed, the focused edits made, editing passes used, mutation execution status, what was intentionally preserved, and preservation verification status when it ran. Do not dump a full duplicate of the file. If no edit was justified, leave the file unchanged and report zero editing passes.
 

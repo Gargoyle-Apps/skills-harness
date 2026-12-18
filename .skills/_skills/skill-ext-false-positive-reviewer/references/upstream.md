@@ -1,9 +1,9 @@
 # Upstream reference
 
 - Source: [https://github.com/conorbronsdon/avoid-ai-writing](https://github.com/conorbronsdon/avoid-ai-writing).
-- Original skill: `false-positive-reviewer` at [`skills/false-positive-reviewer`](https://github.com/conorbronsdon/avoid-ai-writing/tree/209815cdeb4af942616daec89a5e0a706c804e3a/skills/false-positive-reviewer).
-- Source version: `3.38.0`; local adaptation version: `1.0.0`.
-- Imported from `main` at `209815cdeb4af942616daec89a5e0a706c804e3a` on 2026-10-25.
+- Original skill: `false-positive-reviewer` at [`skills/false-positive-reviewer`](https://github.com/conorbronsdon/avoid-ai-writing/tree/e9a4c02c021c4e0246de1865e4864e4448d093e4/skills/false-positive-reviewer).
+- Source version: `3.42.0`; local adaptation version: `1.1.0`.
+- Imported from `main` at `e9a4c02c021c4e0246de1865e4864e4448d093e4` on 2026-12-18.
 - Copyright and licensing: Conor Bronsdon; packaging contributions by Mamdouh Aboammar. The upstream MIT license and notice are retained in `assets/`.
 
 ## Local adaptations
@@ -11,8 +11,11 @@
 - Rename this skill and its handoffs to the `skill-ext-` names. Add harness discovery fields, stage-specific descriptions, and this source reference. Original repository URLs remain unchanged.
 - Load the canonical rulebook through a declared dependency rather than a sibling file path. That dependency supplies rules without starting a separate rewrite. Conditional stages stay in the body, so they do not create dependency cycles.
 - Keep cross-stage handoff, graph, and review-lens references local to each specialized skill. They originate at `skills/avoid-ai-writing-router/references/` in the same commit. Apply encoded lenses without requiring the upstream author's private agency skills. Handoffs run in the current session.
+- Preserve detector context, source mode and destination across stages. Restrict repair to prior authorized changes to the same target. Align verification with the requested workflow. Regenerate the local matrix from the prefixed graph. Keep standalone comparisons read-only and distinguish unscored checks from clean results.
 - Preserve the upstream editing contract, protected-content rules, two-pass limit, and distinction between deterministic execution and model-only review.
 - Exclude plugin manifests, agent-provider metadata, release tools, graph-validation scripts, and upstream evaluation reports. Add local positive/near-miss routing fixtures; they have not been evaluated by a host routing runner.
+
+The harness can select the core directly for structure-only requests. The shared graph records this as `implicit_when: structure_audit`.
 
 ## Future refresh
 

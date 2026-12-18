@@ -6,7 +6,7 @@ triggers:
   - new skill
   - register a skill
 dependencies: []
-version: "2.3.0"
+version: "2.3.1"
 ---
 
 # Skill Author
@@ -60,7 +60,7 @@ Order content for an agent that just loaded it:
 
 Keep `SKILL.md` lean. Move optional detail to a reference and gate its load. Do not split one coherent workflow into extra skills merely to shorten the body.
 
-Use short, complete sentences. Drop filler and hedging, but keep articles, conjunctions, explicit actors, and step order when they preserve meaning. Keep `description` and `triggers` in natural user language; do not compress routing metadata into caveman shorthand.
+Use short, complete sentences. Drop filler and hedging, but keep articles, conjunctions, explicit actors, and step order when they preserve meaning. Keep `description` and `triggers` in natural user language.
 
 Do not use dropped grammar, invented abbreviations, or arrows as substitutes for causality when they could obscure who acts, what happens first, or whether a step is a confirmation versus an instruction. Write the normal sentence for safety-sensitive or ambiguous steps, then resume lite prose.
 

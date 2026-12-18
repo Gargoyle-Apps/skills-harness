@@ -1,21 +1,21 @@
 ---
 name: skill-ext-ai-writing-detector
-description: "Flags English AI-writing patterns without rewriting. Use for scan, audit-only, or local detector-score requests; excludes file edits and conclusions about who authored the text."
+description: "Flags English AI-writing patterns without rewriting. Use for scan, audit-only, or local detector-score requests; excludes structure-only audits, file edits and authorship conclusions."
 triggers:
   - "scan for AI-writing patterns"
   - "audit this text without rewriting"
   - "run the local AI-writing detector"
 dependencies: ["skill-ext-avoid-ai-writing"]
-version: "1.0.0"
+version: "1.1.0"
 license: MIT
 compatibility: "English prose. Optional mechanical checks require Node.js; model-only review works without it."
 upstream:
   repo: https://github.com/conorbronsdon/avoid-ai-writing
   path: skills/ai-writing-detector
   ref: main
-  imported-commit: 209815cdeb4af942616daec89a5e0a706c804e3a
-  imported: 2026-10-25
-  version: "3.38.0"
+  imported-commit: e9a4c02c021c4e0246de1865e4864e4448d093e4
+  imported: 2026-12-18
+  version: "3.42.0"
 ---
 # AI Writing Detector
 
@@ -47,7 +47,7 @@ Carry forward the canonical `context_profile` separately from the detector's `co
 Update the handoff envelope with:
 
 - `execution_evidence.detector`: `executed` only if the bundled detector actually ran, otherwise `model_only`.
-- `detector_summary.score` and `label` only when produced by executed detector code.
+- `detector_summary.score` and `label` only for a scored result. Record why an unscored result was declined.
 - `detector_summary.issue_types` from actual findings.
 - any `consequential_authorship_claim` risk flag observed in the user's request.
 
@@ -78,9 +78,9 @@ Apply the `agency-ai-engineer` lens encoded in `references/agency-role-lenses.md
 When the current host can execute Node safely:
 
 1. Pass the supplied text to `scripts/detect.js`.
-2. Use `--context technical` for code-adjacent or technical prose when appropriate. Otherwise use `general`.
-3. Use `--source-mode rendered-markdown` for Markdown that carries YAML frontmatter or HTML comments, so unedited metadata is not scored as the author's prose. Otherwise leave the default `plain`.
-4. Report the detector's score, label, issue types, severity, matched text, and suggestions.
+2. Map the canonical profile to `--context` using its detector mode mapping. Use `technical` for technical prose and `general` when no specific context applies.
+3. Use `--source-mode rendered-markdown` for Markdown and `plain` otherwise. Use `--destination literal-newlines` only for destinations that display individual line breaks. Preserve these settings for rechecks.
+4. For `document_classification: UNSCORED`, report the reason and omit the placeholder score. A short bullet under ten words can be unscored even on exit 0. Otherwise report the score, label, issue types, severity, matched text and suggestions.
 5. Separate deterministic candidate matches from justified editorial findings and observations that only exist in the full rulebook.
 6. Never claim execution unless the command actually ran.
 
@@ -93,7 +93,7 @@ printf '%s' "$TEXT" | node scripts/detect.js --context general
 For a file:
 
 ```bash
-node scripts/detect.js --file path/to/draft.md --context general
+node scripts/detect.js --file path/to/draft.txt --context general
 ```
 
 For Markdown with frontmatter or HTML comments:
@@ -112,7 +112,7 @@ A residual `RECHECK` may run once when requested. It is read-only and does not c
 
 ## Output
 
-Return the overall label and score when executed, detected candidate matches grouped by severity, a short contextual assessment that distinguishes justified findings from plausible false positives, execution status, and no rewritten version unless control has explicitly passed to a rewrite owner.
+Return the overall label and score when scored, or the reason scoring was unavailable, detected candidate matches grouped by severity, a short contextual assessment that distinguishes justified findings from plausible false positives, execution status, and no rewritten version unless control has explicitly passed to a rewrite owner.
 
 ## Bundled resources and maintenance
 

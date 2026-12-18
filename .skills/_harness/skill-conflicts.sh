@@ -7,8 +7,7 @@ set -euo pipefail
 # Why: user-level config (e.g. ~/.cursor/skills/, ~/.claude/skills/) is discovered
 # alongside this repo's skills. When the same NAME exists in both places with
 # different content, it is ambiguous which definition wins — a silent conflict.
-# A user-config entry that is a symlink back into this repo is NOT a conflict;
-# it is the same skill, deployed from here (e.g. by caveman/scripts/deploy.sh).
+# A user-config symlink to the same skill directory is safe.
 #
 # Usage: skill-conflicts.sh [--quiet]
 #
@@ -109,7 +108,7 @@ check_skill_dir() {
 
   if [[ -f "$user_path/SKILL.md" && -f "$SKILLS_DIR/$name/SKILL.md" ]] \
      && cmp -s "$user_path/SKILL.md" "$SKILLS_DIR/$name/SKILL.md"; then
-    warn "$label/$name is an independent COPY with identical SKILL.md (drift risk; re-run deploy with symlink to keep in sync): $user_path"
+    warn "$label/$name is an independent COPY with identical SKILL.md at $user_path. Use a symlink to prevent drift."
     return 0
   fi
 

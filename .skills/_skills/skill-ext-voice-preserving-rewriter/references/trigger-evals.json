@@ -4,10 +4,12 @@
   "evaluation_status": "Fixtures for manual assessment or a future host routing run; no automated routing result claimed.",
   "should_trigger": [
     "Remove AI-isms from this paragraph and return the rewrite.",
-    "Rewrite this while keeping my voice."
+    "Rewrite this while keeping my voice.",
+    "Use my writing sample to remove AI-isms from this bio and return the text."
   ],
   "should_not_trigger": [
     "Audit this without rewriting.",
-    "Edit draft.md in place."
+    "Edit draft.md in place.",
+    "Create a career history from these notes."
   ]
 }

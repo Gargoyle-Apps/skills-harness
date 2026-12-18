@@ -6,16 +6,16 @@ triggers:
   - "rewrite this while keeping my voice"
   - "make this sound less like AI"
 dependencies: ["skill-ext-avoid-ai-writing"]
-version: "1.0.0"
+version: "1.1.0"
 license: MIT
 compatibility: "English prose. Optional mechanical checks require Node.js; model-only review works without it."
 upstream:
   repo: https://github.com/conorbronsdon/avoid-ai-writing
   path: skills/voice-preserving-rewriter
   ref: main
-  imported-commit: 209815cdeb4af942616daec89a5e0a706c804e3a
-  imported: 2026-10-25
-  version: "3.38.0"
+  imported-commit: e9a4c02c021c4e0246de1865e4864e4448d093e4
+  imported: 2026-12-18
+  version: "3.42.0"
 ---
 # Voice-Preserving Rewriter
 
@@ -96,7 +96,7 @@ This guard does not make the visual agency Skill a runtime dependency. It protec
 
 ## Repair path
 
-When entered from `skill-ext-preservation-verifier` after a `FAIL`:
+Accept a `FAIL` repair only for this stage's prior authorized change to the same target in this workflow. A standalone comparison stops with findings. For an eligible repair:
 
 1. Check the shared editing-pass state. If `pass.index` has reached `pass.max`, do not repair; report the unresolved failure.
 2. Change only the spans implicated by the blocking preservation errors.
@@ -107,7 +107,7 @@ When entered from `skill-ext-preservation-verifier` after a `FAIL`:
 
 ## Voice handling
 
-When a voice is named, use the canonical profiles: casual, professional, technical, warm, or blunt. Apply context exceptions before voice targets; an inferred voice never reactivates a skipped category. An explicit voice may change register in editable prose but cannot invent facts, stance, confidence, or lived experience. Preserve necessary technical hedges. When the user supplies a style guide or prior sample, prefer those concrete cues over generic polishing while keeping source fidelity.
+When a voice is named, use the canonical profiles: casual, professional, technical, warm, or blunt. Apply context exceptions before voice targets; an inferred voice never reactivates a skipped category. An explicit voice may change register in editable prose but cannot invent facts, stance, confidence, or lived experience. Preserve necessary technical hedges. Apply the canonical rules for `--voice-profile` or `--sample`. An explicit style or voice directive takes precedence over sample preferences.
 
 Do not make every sentence perfectly grammatical if that would erase the user's register. Do not replace one AI cliché with another.
 
@@ -116,6 +116,8 @@ Do not make every sentence perfectly grammatical if that would erase the user's 
 Stop when no justified in-scope edit remains, the requested pass limit is reached, or a verification failure cannot be repaired within that limit. Do not run detector or verifier stages merely because they exist when the user did not request or need them.
 
 ## Output
+
+Apply the canonical checks for this mode. Reuse a scan only when the input and settings match. Use the final diff for a change summary or requested receipt. Honor explicit output constraints and keep voice samples private.
 
 Follow the canonical `skill-ext-avoid-ai-writing` rewrite-mode Output format, including its four Verification items. Carry the checks, residuals, and stop reason needed for that report through the handoff; a pass count alone does not explain why editing stopped.
 
